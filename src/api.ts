@@ -8,6 +8,7 @@ import {
   useMutation,
   useQuery,
 } from '@tanstack/react-query'
+import { redirect } from 'react-router-dom'
 apiFetch.use((options, next) => {
   const { headers = {} } = options
   return next({
@@ -113,7 +114,10 @@ export const normalizeWikipageResponse = (data: WikipageResponse) => {
     modified: modified,
     parentId: parent,
     status,
-    title: status === 'private' ? title.rendered.slice(9) : title.rendered,
+    title:
+      status === 'private'
+        ? removePrivateInTitle(title.rendered)
+        : title.rendered,
     wikispace,
     width,
   }
@@ -284,4 +288,10 @@ export const uploadFile = async (file: File) => {
   })
   //@ts-expect-error
   return response?.media_details?.sizes?.large?.source_url as string
+}
+
+export function removePrivateInTitle(renderedTitle: string) {
+  const colonPosition = renderedTitle.indexOf(': ')
+
+  return renderedTitle.slice(colonPosition + 2)
 }

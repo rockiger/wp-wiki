@@ -7,7 +7,7 @@
 - [x] Show menu on mobile
 - [x] user authentication with react router
 - [x] Load 100 pages when fetching for pages, default is 25
-- [x] Remove 'Privat: ' in Title of pages and add a label 'private' similar to draft
+- [x] Remove 'Private: ' in Title of pages and add a label 'private' similar to draft
 - [x] Fix padding in sidebar for accordions
 - [x] Add alphabetical ordering
 
