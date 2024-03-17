@@ -8,7 +8,6 @@ import {
   useMutation,
   useQuery,
 } from '@tanstack/react-query'
-import { redirect } from 'react-router-dom'
 apiFetch.use((options, next) => {
   const { headers = {} } = options
   return next({
@@ -269,29 +268,46 @@ export const useUpdatePageMeta = (
 }
 
 export const uploadFile = async (file: File) => {
-  console.log('uploadFile', file)
   const formData = new FormData()
-  formData.append('file', file, file.name || file.type.replace('/', '.'))
-  console.log(
-    'formData',
-    Array.from(formData.values()).map((value) => value)
+  formData.append('file', file)
+  formData.append(
+    'title',
+    file.name ?? file.type.replace('/', '.') ?? 'fuckyou'
   )
 
-  const response = await apiFetch({
-    path: '/wp/v2/media',
+  const response = await fetch('http://fulcrum.local/wp-json/wp/v2/media', {
     method: 'POST',
-    data: formData,
-    headers: {
-      'Content-Type': file.type,
-      'Content-Disposition': 'attachment; filename="' + file.name + '"',
-    },
+    body: formData,
+    headers: new Headers({
+      Authorization: `Basic ${btoa('admin:pass')}`,
+      //'Content-Type': 'multipart/form-data',
+      'Content-Disposition': `form-data; filename=${
+        file.name || file.type.replace('/', '.')
+      }`,
+    }),
   })
-  //@ts-expect-error
-  return response?.media_details?.sizes?.large?.source_url as string
+  const responseJson = await response.json()
+
+  return (getSourceUrl('medium_large', responseJson) ??
+    getSourceUrl('large', responseJson) ??
+    getSourceUrl('1536x1536', responseJson) ??
+    getSourceUrl('full', responseJson) ??
+    getSourceUrl('large', responseJson) ??
+    getSourceUrl('thumbnail', responseJson) ??
+    responseJson?.source_url ??
+    '') as string
+}
+
+// Helpers
+
+function getSourceUrl(
+  imageSize: string,
+  responseJson: Record<string, any>
+): string | undefined {
+  return responseJson?.media_details?.sizes?.[imageSize]?.source_url
 }
 
 export function removePrivateInTitle(renderedTitle: string) {
   const colonPosition = renderedTitle.indexOf(': ')
-
   return renderedTitle.slice(colonPosition + 2)
 }

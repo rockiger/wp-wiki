@@ -17,6 +17,10 @@ body {
 /* Basic editor styles */
 .ProseMirror {
   padding-inline: 0;
+  outline: none;
+}
+.ProseMirror:focus-visible {
+  outline: none;
 }
 
 /* .ProseMirror {

@@ -17,7 +17,7 @@ import {
 import {
   Page as PageType,
   pageQuery,
-  //! uploadFile,
+  uploadFile,
   useFetchPage,
   useFetchPages,
   useUpdatePage,
@@ -50,7 +50,7 @@ export default function Page() {
 
   const editor: BlockNoteEditor = useBlockNote({
     editable: false,
-    //! uploadFile: uploadFile,
+    uploadFile: uploadFile,
   })
   const { updatePage } = useUpdatePage({
     //! update pages after saving
@@ -219,6 +219,8 @@ export default function Page() {
                   setIsEditable(true)
                   editor.isEditable = true
                   editor.focus()
+                  console.log(window.getSelection())
+                  editor._tiptapEditor.commands.scrollIntoView()
                 }}
                 size="sm"
                 variant="light"
