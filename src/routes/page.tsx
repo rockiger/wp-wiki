@@ -1,11 +1,15 @@
+import useUrlState from '@ahooksjs/use-url-state'
 import { BlockNoteEditor } from '@blocknote/core'
-import { BlockNoteView, useBlockNote } from '@blocknote/react'
+import { BlockNoteView, useCreateBlockNote } from '@blocknote/react'
 import '@blocknote/react/style.css'
 import './page.css'
-
 import cx from 'classix'
-import { LoaderFunctionArgs, useParams } from 'react-router-dom'
-import { useEffect, useMemo, useState } from 'react'
+import {
+  LoaderFunctionArgs,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   TbEdit as EditIcon,
   TbEditOff as EditOffIcon,
@@ -45,11 +49,9 @@ export default function Page() {
   const { pageId } = useParams()
   const { data } = useFetchPage(pageId ?? '')
   const page = data as PageType
-
+  const [searchParams, setSearchParams] = useSearchParams()
   const [isEditable, setIsEditable] = useState(false)
-
-  const editor: BlockNoteEditor = useBlockNote({
-    editable: false,
+  const editor: BlockNoteEditor = useCreateBlockNote({
     uploadFile: uploadFile,
   })
   const { updatePage } = useUpdatePage({
@@ -116,19 +118,41 @@ export default function Page() {
     return []
   }, [page, pages])
 
+  const handleEditPage = useCallback(() => {
+    setIsEditable(true)
+    editor.isEditable = true
+    editor?.focus()
+    editor._tiptapEditor.commands.scrollIntoView()
+  }, [editor, setIsEditable])
+
   /**
-   * Set the contentent of the editor
+   * Set the contenten of the editor
    */
   useEffect(() => {
     if (page && editor) {
       const fn = async () => {
         const contentBlocks = await editor.tryParseHTMLToBlocks(page.body)
-        editor.replaceBlocks(editor.topLevelBlocks, contentBlocks)
+        editor.replaceBlocks(editor.document, contentBlocks)
+        _setWidth(page.width)
       }
       setTimeout(fn, 0)
-      _setWidth(page.width)
     }
   }, [page, editor])
+
+  /**
+   * Set the initial editor state based on the URL
+   */
+  useEffect(() => {
+    const hasEditParam = searchParams.has('edit')
+    if (hasEditParam && !isEditable) {
+      const fn = () => {
+        handleEditPage()
+        searchParams.delete('edit')
+        setSearchParams(searchParams)
+      }
+      setTimeout(fn, 10)
+    }
+  }, [handleEditPage, isEditable, searchParams, setSearchParams])
 
   return (
     <article
@@ -196,7 +220,7 @@ export default function Page() {
                 isIconOnly
                 onPress={async () => {
                   setIsEditable(false)
-                  editor.isEditable = false
+                  // editor.isEditable = false
                   const body = await editor.blocksToHTMLLossy()
                   //@ts-ignore
                   updatePage({
@@ -215,13 +239,7 @@ export default function Page() {
               <Button
                 aria-label="Edit page"
                 isIconOnly
-                onPress={() => {
-                  setIsEditable(true)
-                  editor.isEditable = true
-                  editor.focus()
-                  console.log(window.getSelection())
-                  editor._tiptapEditor.commands.scrollIntoView()
-                }}
+                onPress={handleEditPage}
                 size="sm"
                 variant="light"
               >
