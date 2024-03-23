@@ -7,7 +7,7 @@ export default function ErrorPage() {
   return (
     <div className="py-[80rem]">
       <div className="grid grid-cols-1 gap-10 mb-16 md:grid-cols-3 md:gap-20">
-        <img src={image} className="md:hidden" />
+        <img alt="404" src={image} className="md:hidden" />
         <div>
           <h1 className="font-black text-[32rem] md:text-[34rem]">
             Something is not right...
@@ -19,7 +19,7 @@ export default function ErrorPage() {
           </p>
           <Link to="/">Get back to home page</Link>
         </div>
-        <img src={image} className="hidden md:block" />
+        <img alt="404" src={image} className="hidden md:block" />
       </div>
     </div>
   )

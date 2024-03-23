@@ -16,6 +16,7 @@
 
 ---
 
+- [] possibilty to save data offline
 - [] Fix sidebar order, order is alphabetical at the moment. Look into how wordpress is producing the order. And how wordpress Menus work.
 - [] SearchPage
 - [] Add Checkboxes again
