@@ -40,7 +40,7 @@ export function SidebarRouteTree({
               level * 4
             } py-0 hover:opacity-80 trigger`,
           }}
-          defaultExpandedKeys={['15']}
+          defaultExpandedKeys={isForceExpanded ? [routeTree.id] : []}
           isCompact
         >
           <AccordionItem
@@ -66,7 +66,7 @@ export function SidebarRouteTree({
               {routes.map((rt) => (
                 <SidebarRouteTree
                   key={`${rt.title}-${rt.path}-${rt.path}`}
-                  isForceExpanded={isForceExpanded}
+                  isForceExpanded={false}
                   routeTree={rt}
                   breadcrumbs={breadcrumbs}
                   level={level + 1}

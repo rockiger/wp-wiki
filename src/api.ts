@@ -2,24 +2,32 @@ import reactPress from './reactPress'
 
 import apiFetch from '@wordpress/api-fetch'
 import { addQueryArgs } from '@wordpress/url'
-import { WikipageResponse, WikispaceResponse } from './api-types'
 import {
-  UseMutationOptions,
+  WikipageResponse,
+  WikipagesResponseNode,
+  WikispaceResponse,
+} from './api-types'
+import {
   useMutation,
+  UseMutationOptions,
   useQuery,
+  useQueryClient,
 } from '@tanstack/react-query'
-apiFetch.use((options, next) => {
-  const { headers = {} } = options
-  return next({
-    ...options,
-    headers: {
-      ...headers,
-      ...(import.meta.env.PROD
-        ? { 'X-WP-Nonce': reactPress.api.nonce }
-        : { Authorization: `Basic ${btoa('admin:pass')}` }),
-    },
-  })
-})
+import { omit } from './lib/utils'
+apiFetch.use(
+  import.meta.env.PROD
+    ? apiFetch.createNonceMiddleware(reactPress.api.nonce)
+    : (options, next) => {
+        const { headers = {} } = options
+        return next({
+          ...options,
+          headers: {
+            ...headers,
+            Authorization: `Basic ${btoa('admin:pass')}`,
+          },
+        })
+      }
+)
 
 apiFetch.use(
   apiFetch.createRootURLMiddleware(
@@ -28,8 +36,6 @@ apiFetch.use(
       : 'http://fulcrum.local/wp-json/'
   )
 )
-
-// apiFetch.use(apiFetch.mediaUploadMiddleware)
 
 /**
  * Consumes the properties of the new page and creates the
@@ -123,6 +129,40 @@ export const normalizeWikipageResponse = (data: WikipageResponse) => {
 }
 export type Page = ReturnType<typeof normalizeWikipageResponse>
 
+export const normalizeWikipagesResponseNode = (data: WikipagesResponseNode) => {
+  const {
+    author,
+    date,
+    excerpt,
+    id,
+    isOverview,
+    modified,
+    parent,
+    status,
+    title,
+    wikispace,
+    width,
+  } = data
+
+  return {
+    author,
+    created: date,
+    excerpt: excerpt.rendered,
+    id,
+    isOverview,
+    modified: modified,
+    parentId: parent,
+    status,
+    title:
+      status === 'private'
+        ? removePrivateInTitle(title.rendered)
+        : title.rendered,
+    wikispace,
+    width,
+  }
+}
+export type PagesNode = ReturnType<typeof normalizeWikipagesResponseNode>
+
 export async function fetchPage(id: string) {
   const queryParams = {
     _fields:
@@ -146,8 +186,10 @@ export function useFetchPage(id: string) {
   return useQuery({ ...pageQuery(id) })
 }
 
-function normalizeWikipageResponseArray(nodes: WikipageResponse[]): Page[] {
-  return nodes.map((node) => normalizeWikipageResponse(node))
+function normalizeWikipageResponseArray(
+  nodes: WikipagesResponseNode[]
+): PagesNode[] {
+  return nodes.map((node) => normalizeWikipagesResponseNode(node))
 }
 
 export async function fetchPages(search = '') {
@@ -155,7 +197,7 @@ export async function fetchPages(search = '') {
     status: 'draft,publish,private,pending',
     per_page: '100',
     _fields:
-      'author,content,date,excerpt,id,isOverview,modified,parent,status,title, wikispaces, wikispace, wikispaceId, raw_title',
+      'author,date,excerpt,id,isOverview,modified,parent,status,title, wikispaces, wikispace, wikispaceId, raw_title',
     search,
   }
   const response = await apiFetch({
@@ -163,7 +205,7 @@ export async function fetchPages(search = '') {
   })
 
   if (!response) return []
-  return normalizeWikipageResponseArray(response as WikipageResponse[])
+  return normalizeWikipageResponseArray(response as WikipagesResponseNode[])
 }
 
 export const pagesQuery = () => ({
@@ -213,12 +255,25 @@ export async function updatePage({
 export const useUpdatePage = (
   options: Omit<UseMutationOptions, 'mutationFn'> = {}
 ) => {
+  const queryClient = useQueryClient()
   //@ts-ignore
   const { mutate, ...rest } = useMutation({
     ...options,
     mutationKey: ['updatePage'],
     //@ts-ignore
     mutationFn: (args: UpdatePageArgs) => updatePage(args),
+    onSuccess: (data, variables, context) => {
+      if (options?.onSuccess) {
+        //@ts-ignore
+        options.onSuccess(data, variables, context)
+      }
+      queryClient.setQueryData(['page', `${variables?.id}`], data)
+      const pages = queryClient.getQueryData(pagesQuery().queryKey) as Page[]
+      queryClient.setQueryData(
+        pagesQuery().queryKey,
+        pages.map((p) => (p.id === variables.id ? omit(data, ['body']) : p))
+      )
+    },
   })
 
   return { updatePage: mutate, ...rest }

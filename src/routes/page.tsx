@@ -1,4 +1,3 @@
-import useUrlState from '@ahooksjs/use-url-state'
 import { BlockNoteEditor } from '@blocknote/core'
 import { BlockNoteView, useCreateBlockNote } from '@blocknote/react'
 import '@blocknote/react/style.css'
@@ -9,7 +8,7 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router-dom'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   TbEdit as EditIcon,
   TbEditOff as EditOffIcon,
@@ -51,6 +50,7 @@ export default function Page() {
   const page = data as PageType
   const [searchParams, setSearchParams] = useSearchParams()
   const [isEditable, setIsEditable] = useState(false)
+  const pageTitleRef = useRef<HTMLTextAreaElement>(null)
   const editor: BlockNoteEditor = useCreateBlockNote({
     uploadFile: uploadFile,
   })
@@ -117,6 +117,21 @@ export default function Page() {
     }
     return []
   }, [page, pages])
+
+  const handleEditPageTitle = useCallback(
+    (_: React.ChangeEvent<HTMLTextAreaElement>) => {
+      if (pageTitleRef.current) {
+        // We need to reset the height momentarily to get the correct scrollHeight for the textarea
+        pageTitleRef.current.style['height'] = '0px'
+        const scrollHeight = pageTitleRef.current.scrollHeight
+
+        // We then set the height directly, outside of the render loop
+        // Trying to set this with state or a ref will product an incorrect value.
+        pageTitleRef.current.style.height = scrollHeight + 'px'
+      }
+    },
+    [pageTitleRef]
+  )
 
   const handleEditPage = useCallback(() => {
     setIsEditable(true)
@@ -226,6 +241,7 @@ export default function Page() {
                   updatePage({
                     id: parseInt(pageId!),
                     body,
+                    title: pageTitleRef.current?.value ?? '',
                   })
                 }}
                 size="sm"
@@ -249,8 +265,19 @@ export default function Page() {
           )}
         </div>
         <h1 className="mt-0 break-words text-5xl leading-tight pl-6">
-          {page?.title}
+          <textarea
+            className={
+              'bg-transparent border-none flex-1 overflow-hidden py-0 resize-none w-full focus:border-none focus:shadow-none focus:outline-none focus:ring-transparent'
+            }
+            onChange={handleEditPageTitle}
+            ref={pageTitleRef}
+            defaultValue={page.title}
+            rows={1}
+            placeholder="Untitled Page"
+            disabled={!isEditable}
+          />
         </h1>
+
         <BlockNoteView editor={editor} className="pl-6" />
         <div className="pl-6" id="page-footer">
           <div className="text-default-500 text-sm">
