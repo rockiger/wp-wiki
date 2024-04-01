@@ -31,7 +31,7 @@ export interface WikipageResponse {
   wikispace: { id: number; name: string }
 }
 
-export type WikipagesResponseNode = Omit<WikipageResponse, 'content'>[]
+export type WikipagesResponseNode = Omit<WikipageResponse, 'content'>
 
 export interface Guid {
   rendered: string

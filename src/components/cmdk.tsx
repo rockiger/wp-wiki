@@ -28,7 +28,7 @@ import {
 
 import { useUpdateEffect } from '../hooks/use-update-effect'
 import { useNavigate } from 'react-router-dom'
-import { Page } from '../api'
+import { PageNode } from '../api'
 
 export interface CmdkStore {
   isOpen: boolean
@@ -121,7 +121,7 @@ const RECENT_SEARCHES_KEY = 'recent-searches'
 const MAX_RECENT_SEARCHES = 10
 const MAX_RESULTS = 20
 
-export const Cmdk: FC<{ pages: Page[] }> = ({ pages }) => {
+export const Cmdk: FC<{ pages: PageNode[] }> = ({ pages }) => {
   const [query, setQuery] = useState('')
   const [activeItem, setActiveItem] = useState(0)
   const [menuNodes] = useState(() => new MultiRef<number, HTMLElement>())
@@ -133,9 +133,9 @@ export const Cmdk: FC<{ pages: Page[] }> = ({ pages }) => {
 
   const { isOpen, onClose, onOpen } = useCmdkStore()
 
-  const [recentSearches] = useLocalStorage<Page[]>(RECENT_SEARCHES_KEY)
+  const [recentSearches] = useLocalStorage<PageNode[]>(RECENT_SEARCHES_KEY)
 
-  const addToRecentSearches = (item: Page) => {
+  const addToRecentSearches = (item: PageNode) => {
     let searches = recentSearches ?? []
 
     // Avoid adding the same search again
@@ -154,7 +154,7 @@ export const Cmdk: FC<{ pages: Page[] }> = ({ pages }) => {
     }
   }
 
-  const results = useMemo<Page[]>(
+  const results = useMemo<PageNode[]>(
     function getResults() {
       if (query.length < 2) return []
 
@@ -206,7 +206,7 @@ export const Cmdk: FC<{ pages: Page[] }> = ({ pages }) => {
   }, [isOpen])
 
   const onItemSelect = useCallback(
-    (item: Page) => {
+    (item: PageNode) => {
       onClose()
       navigate(`/page/${item.id}`)
       addToRecentSearches(item)
@@ -300,7 +300,7 @@ export const Cmdk: FC<{ pages: Page[] }> = ({ pages }) => {
   )
 
   const renderItem = useCallback(
-    (page: Page, index: number, isRecent = false) => {
+    (page: PageNode, index: number, isRecent = false) => {
       const mainIcon = isRecent ? (
         <SearchLinearIcon
           className={slots.leftIcon()}

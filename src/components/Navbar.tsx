@@ -31,11 +31,11 @@ import cx from 'classix'
 import { SearchLinearIcon } from './icons'
 import { useCmdkStore } from './cmdk'
 import { useQueryClient } from '@tanstack/react-query'
-import { Page, Space, pagesQuery, postPage } from '../api'
+import { PageNode, Space, pagesQuery, postPage } from '../api'
 import Sidebar from './Sidebar'
 
 export interface NavbarProps {
-  pages: Page[]
+  pages: PageNode[]
   spaces: Space[]
   children?: ReactNode
 }

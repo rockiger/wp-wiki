@@ -19,8 +19,10 @@
     "@radix-ui/react-select": "^2.0.0",
     "@radix-ui/react-toast": "^1.1.5",
     "@rehooks/local-storage": "^2.4.5",
+    "@tanstack/query-sync-storage-persister": "^5.28.9",
     "@tanstack/react-query": "^5.28.4",
     "@tanstack/react-query-devtools": "^5.28.4",
+    "@tanstack/react-query-persist-client": "^5.28.9",
     "@tiptap/core": "^2.0.3",
     "@tiptap/extension-bold": "^2.0.3",
     "@tiptap/extension-code": "^2.0.3",
@@ -54,10 +56,12 @@
     "react": "^18.2.0",
     "react-aria": "^3.32.1",
     "react-dom": "^18.2.0",
+    "react-hotkeys-hook": "^4.5.0",
     "react-icons": "^5.0.1",
     "react-multi-ref": "^1.0.1",
     "react-router-dom": "^6.22.3",
     "react-router-typesafe": "^1.4.4",
+    "ts-key-enum": "^2.0.12",
     "zustand": "^4.5.2"
   },
   "devDependencies": {

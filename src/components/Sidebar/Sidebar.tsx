@@ -2,7 +2,7 @@ import { isEmpty, sortBy } from 'lodash'
 import { useMemo } from 'react'
 import { ScrollArea } from '../ScrollArea'
 import SidebarNav from './SidebarNav'
-import { Page, Space } from '../../api'
+import { PageNode, Space } from '../../api'
 
 export interface RouteItem {
   id: string
@@ -34,7 +34,7 @@ export default function Sidebar({
   pages,
   spaces,
 }: {
-  pages: Page[]
+  pages: PageNode[]
   spaces: Space[]
 }) {
   const routeTrees = useMemo(() => {
@@ -56,7 +56,10 @@ export default function Sidebar({
   )
 }
 
-export function createRouteTrees(pages: Page[], spaces: Space[]): RouteItem[] {
+export function createRouteTrees(
+  pages: PageNode[],
+  spaces: Space[]
+): RouteItem[] {
   if (isEmpty(pages)) {
     return []
   }
@@ -73,10 +76,13 @@ export function createRouteTrees(pages: Page[], spaces: Space[]): RouteItem[] {
     ['title', 'created']
   )
 
-  return overviews.map((o) => createRouteTreesHelper(o as Page, subpages))
+  return overviews.map((o) => createRouteTreesHelper(o as PageNode, subpages))
 }
 
-function createRouteTreesHelper(page: Page, subpages: Page[]): RouteItem {
+function createRouteTreesHelper(
+  page: PageNode,
+  subpages: PageNode[]
+): RouteItem {
   const children = subpages.filter((s) => s?.parentId === page?.id)
   const today = new Date()
   const created = new Date(page?.created)

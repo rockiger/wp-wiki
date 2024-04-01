@@ -161,7 +161,7 @@ export const normalizeWikipagesResponseNode = (data: WikipagesResponseNode) => {
     width,
   }
 }
-export type PagesNode = ReturnType<typeof normalizeWikipagesResponseNode>
+export type PageNode = ReturnType<typeof normalizeWikipagesResponseNode>
 
 export async function fetchPage(id: string) {
   const queryParams = {
@@ -188,7 +188,7 @@ export function useFetchPage(id: string) {
 
 function normalizeWikipageResponseArray(
   nodes: WikipagesResponseNode[]
-): PagesNode[] {
+): PageNode[] {
   return nodes.map((node) => normalizeWikipagesResponseNode(node))
 }
 
@@ -238,18 +238,29 @@ export async function updatePage({
   spaceId,
   title,
 }: UpdatePageArgs) {
-  const response = await apiFetch({
-    path: `/wp/v2/wikipages/${id}`,
-    method: 'POST',
-    data: {
-      title,
-      content: body,
-      wikispaces: spaceId,
-      parent: parentId,
-    },
-  })
+  try {
+    const response = await apiFetch({
+      path: `/wp/v2/wikipages/${id}`,
+      method: 'POST',
+      data: {
+        title,
+        content: body,
+        wikispaces: spaceId,
+        parent: parentId,
+      },
+    })
+    console.log('updatePage', response)
+    return normalizeWikipageResponse(response as WikipageResponse)
+  } catch (error) {
+    console.error('update page error', error)
 
-  return normalizeWikipageResponse(response as WikipageResponse)
+    //@ts-ignore
+    if (error?.code === 'rest_cookie_invalid_nonce') {
+      throw new Error('Invalid nonce')
+    } else {
+      throw error
+    }
+  }
 }
 
 export const useUpdatePage = (
@@ -267,11 +278,11 @@ export const useUpdatePage = (
         //@ts-ignore
         options.onSuccess(data, variables, context)
       }
-      queryClient.setQueryData(['page', `${variables?.id}`], data)
+      queryClient.setQueryData(['page', `${data?.id}`], data)
       const pages = queryClient.getQueryData(pagesQuery().queryKey) as Page[]
       queryClient.setQueryData(
         pagesQuery().queryKey,
-        pages.map((p) => (p.id === variables.id ? omit(data, ['body']) : p))
+        pages.map((p) => (p.id === data.id ? omit(data, ['body']) : p))
       )
     },
   })
