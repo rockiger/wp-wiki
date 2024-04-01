@@ -31,7 +31,7 @@ export default function SidebarNav({
             <SidebarRouteTree
               routeTree={routeTree}
               breadcrumbs={breadcrumbs}
-              isForceExpanded={false}
+              isForceExpanded={true}
               level={0}
             />
           </ul>

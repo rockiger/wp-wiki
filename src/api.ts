@@ -2,24 +2,32 @@ import reactPress from './reactPress'
 
 import apiFetch from '@wordpress/api-fetch'
 import { addQueryArgs } from '@wordpress/url'
-import { WikipageResponse, WikispaceResponse } from './api-types'
 import {
-  UseMutationOptions,
+  WikipageResponse,
+  WikipagesResponseNode,
+  WikispaceResponse,
+} from './api-types'
+import {
   useMutation,
+  UseMutationOptions,
   useQuery,
+  useQueryClient,
 } from '@tanstack/react-query'
-apiFetch.use((options, next) => {
-  const { headers = {} } = options
-  return next({
-    ...options,
-    headers: {
-      ...headers,
-      ...(import.meta.env.PROD
-        ? { 'X-WP-Nonce': reactPress.api.nonce }
-        : { Authorization: `Basic ${btoa('admin:pass')}` }),
-    },
-  })
-})
+import { omit } from './lib/utils'
+apiFetch.use(
+  import.meta.env.PROD
+    ? apiFetch.createNonceMiddleware(reactPress.api.nonce)
+    : (options, next) => {
+        const { headers = {} } = options
+        return next({
+          ...options,
+          headers: {
+            ...headers,
+            Authorization: `Basic ${btoa('admin:pass')}`,
+          },
+        })
+      }
+)
 
 apiFetch.use(
   apiFetch.createRootURLMiddleware(
@@ -28,8 +36,6 @@ apiFetch.use(
       : 'http://fulcrum.local/wp-json/'
   )
 )
-
-// apiFetch.use(apiFetch.mediaUploadMiddleware)
 
 /**
  * Consumes the properties of the new page and creates the
@@ -113,12 +119,49 @@ export const normalizeWikipageResponse = (data: WikipageResponse) => {
     modified: modified,
     parentId: parent,
     status,
-    title: status === 'private' ? title.rendered.slice(9) : title.rendered,
+    title:
+      status === 'private'
+        ? removePrivateInTitle(title.rendered)
+        : title.rendered,
     wikispace,
     width,
   }
 }
 export type Page = ReturnType<typeof normalizeWikipageResponse>
+
+export const normalizeWikipagesResponseNode = (data: WikipagesResponseNode) => {
+  const {
+    author,
+    date,
+    excerpt,
+    id,
+    isOverview,
+    modified,
+    parent,
+    status,
+    title,
+    wikispace,
+    width,
+  } = data
+
+  return {
+    author,
+    created: date,
+    excerpt: excerpt.rendered,
+    id,
+    isOverview,
+    modified: modified,
+    parentId: parent,
+    status,
+    title:
+      status === 'private'
+        ? removePrivateInTitle(title.rendered)
+        : title.rendered,
+    wikispace,
+    width,
+  }
+}
+export type PageNode = ReturnType<typeof normalizeWikipagesResponseNode>
 
 export async function fetchPage(id: string) {
   const queryParams = {
@@ -143,8 +186,10 @@ export function useFetchPage(id: string) {
   return useQuery({ ...pageQuery(id) })
 }
 
-function normalizeWikipageResponseArray(nodes: WikipageResponse[]): Page[] {
-  return nodes.map((node) => normalizeWikipageResponse(node))
+function normalizeWikipageResponseArray(
+  nodes: WikipagesResponseNode[]
+): PageNode[] {
+  return nodes.map((node) => normalizeWikipagesResponseNode(node))
 }
 
 export async function fetchPages(search = '') {
@@ -152,7 +197,7 @@ export async function fetchPages(search = '') {
     status: 'draft,publish,private,pending',
     per_page: '100',
     _fields:
-      'author,content,date,excerpt,id,isOverview,modified,parent,status,title, wikispaces, wikispace, wikispaceId, raw_title',
+      'author,date,excerpt,id,isOverview,modified,parent,status,title, wikispaces, wikispace, wikispaceId, raw_title',
     search,
   }
   const response = await apiFetch({
@@ -160,7 +205,7 @@ export async function fetchPages(search = '') {
   })
 
   if (!response) return []
-  return normalizeWikipageResponseArray(response as WikipageResponse[])
+  return normalizeWikipageResponseArray(response as WikipagesResponseNode[])
 }
 
 export const pagesQuery = () => ({
@@ -193,29 +238,53 @@ export async function updatePage({
   spaceId,
   title,
 }: UpdatePageArgs) {
-  const response = await apiFetch({
-    path: `/wp/v2/wikipages/${id}`,
-    method: 'POST',
-    data: {
-      title,
-      content: body,
-      wikispaces: spaceId,
-      parent: parentId,
-    },
-  })
+  try {
+    const response = await apiFetch({
+      path: `/wp/v2/wikipages/${id}`,
+      method: 'POST',
+      data: {
+        title,
+        content: body,
+        wikispaces: spaceId,
+        parent: parentId,
+      },
+    })
+    console.log('updatePage', response)
+    return normalizeWikipageResponse(response as WikipageResponse)
+  } catch (error) {
+    console.error('update page error', error)
 
-  return normalizeWikipageResponse(response as WikipageResponse)
+    //@ts-ignore
+    if (error?.code === 'rest_cookie_invalid_nonce') {
+      throw new Error('Invalid nonce')
+    } else {
+      throw error
+    }
+  }
 }
 
 export const useUpdatePage = (
   options: Omit<UseMutationOptions, 'mutationFn'> = {}
 ) => {
+  const queryClient = useQueryClient()
   //@ts-ignore
   const { mutate, ...rest } = useMutation({
     ...options,
     mutationKey: ['updatePage'],
     //@ts-ignore
     mutationFn: (args: UpdatePageArgs) => updatePage(args),
+    onSuccess: (data, variables, context) => {
+      if (options?.onSuccess) {
+        //@ts-ignore
+        options.onSuccess(data, variables, context)
+      }
+      queryClient.setQueryData(['page', `${data?.id}`], data)
+      const pages = queryClient.getQueryData(pagesQuery().queryKey) as Page[]
+      queryClient.setQueryData(
+        pagesQuery().queryKey,
+        pages.map((p) => (p.id === data.id ? omit(data, ['body']) : p))
+      )
+    },
   })
 
   return { updatePage: mutate, ...rest }
@@ -265,23 +334,46 @@ export const useUpdatePageMeta = (
 }
 
 export const uploadFile = async (file: File) => {
-  console.log('uploadFile', file)
   const formData = new FormData()
-  formData.append('file', file, file.name || file.type.replace('/', '.'))
-  console.log(
-    'formData',
-    Array.from(formData.values()).map((value) => value)
+  formData.append('file', file)
+  formData.append(
+    'title',
+    file.name ?? file.type.replace('/', '.') ?? 'fuckyou'
   )
 
-  const response = await apiFetch({
-    path: '/wp/v2/media',
+  const response = await fetch('http://fulcrum.local/wp-json/wp/v2/media', {
     method: 'POST',
-    data: formData,
-    headers: {
-      'Content-Type': file.type,
-      'Content-Disposition': 'attachment; filename="' + file.name + '"',
-    },
+    body: formData,
+    headers: new Headers({
+      Authorization: `Basic ${btoa('admin:pass')}`,
+      //'Content-Type': 'multipart/form-data',
+      'Content-Disposition': `form-data; filename=${
+        file.name || file.type.replace('/', '.')
+      }`,
+    }),
   })
-  //@ts-expect-error
-  return response?.media_details?.sizes?.large?.source_url as string
+  const responseJson = await response.json()
+
+  return (getSourceUrl('medium_large', responseJson) ??
+    getSourceUrl('large', responseJson) ??
+    getSourceUrl('1536x1536', responseJson) ??
+    getSourceUrl('full', responseJson) ??
+    getSourceUrl('large', responseJson) ??
+    getSourceUrl('thumbnail', responseJson) ??
+    responseJson?.source_url ??
+    '') as string
+}
+
+// Helpers
+
+function getSourceUrl(
+  imageSize: string,
+  responseJson: Record<string, any>
+): string | undefined {
+  return responseJson?.media_details?.sizes?.[imageSize]?.source_url
+}
+
+export function removePrivateInTitle(renderedTitle: string) {
+  const colonPosition = renderedTitle.indexOf(': ')
+  return renderedTitle.slice(colonPosition + 2)
 }

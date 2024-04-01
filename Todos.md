@@ -7,15 +7,17 @@
 - [x] Show menu on mobile
 - [x] user authentication with react router
 - [x] Load 100 pages when fetching for pages, default is 25
-- [x] Remove 'Privat: ' in Title of pages and add a label 'private' similar to draft
+- [x] Remove 'Private: ' in Title of pages and add a label 'private' similar to draft
 - [x] Fix padding in sidebar for accordions
 - [x] Add alphabetical ordering
+- [x] Improve Readme
+- [x] Add ScrollArea for content page
+- [x] Image Upload without selecting from WordPress
 
 ---
 
-- [] Improve Readme
-- [] Image Upload without selecting from WordPress
-- [] Fix sidebar order, order is random at the moment. Look into how wordpress is producing the order. And how wordpress Menus work.
+- [] possibilty to save data offline
+- [] Fix sidebar order, order is alphabetical at the moment. Look into how wordpress is producing the order. And how wordpress Menus work.
 - [] SearchPage
 - [] Add Checkboxes again
 - [] Add subpages from sidebar
@@ -23,5 +25,4 @@
 - [] Add Space management
 - [] Create parser for WordPress' block editor and BlockNote to exchange content without loosing information
 - [] Re-add dark mode when blocknote is ready
-- [] Add ScrollArea for content page
 - [] Think about a strategy to load pages for the sidebar, if there are more than 100. Should we load them on demand? If yes, how?

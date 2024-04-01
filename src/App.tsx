@@ -7,14 +7,25 @@ import Page, { loader as pageLoader } from './routes/page'
 import Search, { loader as searchLoader } from './routes/search'
 import { action as trashAction } from './routes/trash'
 import Index from './routes'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient } from '@tanstack/react-query'
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
+import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { NextUIProvider } from '@nextui-org/react'
 import './index.css'
 import Login from './routes/login'
 import NoRights from './routes/no-rights'
 
-const queryClient = new QueryClient()
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      gcTime: 1000 * 60 * 60 * 24, // 24 hours
+    },
+  },
+})
+const persister = createSyncStoragePersister({
+  storage: window.localStorage,
+})
 
 const router = createHashRouter([
   {
@@ -48,7 +59,10 @@ const router = createHashRouter([
 export default function App() {
   return (
     <React.StrictMode>
-      <QueryClientProvider client={queryClient}>
+      <PersistQueryClientProvider
+        client={queryClient}
+        persistOptions={{ persister }}
+      >
         <NextUIProvider navigate={router.navigate}>
           <Toast.Provider swipeDirection="right">
             <RouterProvider router={router} />
@@ -58,7 +72,7 @@ export default function App() {
           buttonPosition="bottom-left"
           initialIsOpen={false}
         />
-      </QueryClientProvider>
+      </PersistQueryClientProvider>
     </React.StrictMode>
   )
 }

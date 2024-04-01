@@ -1,11 +1,15 @@
 import { BlockNoteEditor } from '@blocknote/core'
-import { BlockNoteView, useBlockNote } from '@blocknote/react'
+import { BlockNoteView, useCreateBlockNote } from '@blocknote/react'
 import '@blocknote/react/style.css'
 import './page.css'
-
 import cx from 'classix'
-import { LoaderFunctionArgs, useParams } from 'react-router-dom'
-import { useEffect, useMemo, useState } from 'react'
+import {
+  LoaderFunctionArgs,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useHotkeys } from 'react-hotkeys-hook'
 import {
   TbEdit as EditIcon,
   TbEditOff as EditOffIcon,
@@ -13,11 +17,10 @@ import {
   TbViewportNarrow as ViewportNarrowIcon,
   TbViewportWide as ViewportWideIcon,
 } from 'react-icons/tb'
-
 import {
   Page as PageType,
   pageQuery,
-  //! uploadFile,
+  uploadFile,
   useFetchPage,
   useFetchPages,
   useUpdatePage,
@@ -41,23 +44,31 @@ export const loader =
     )
   }
 
+const HOUR_IN_MILLISCONDS = 1000 * 60 * 60
 export default function Page() {
   const { pageId } = useParams()
+  const pageFromLocalStorage = getPageFromLocalStorage(pageId)
   const { data } = useFetchPage(pageId ?? '')
   const page = data as PageType
-
+  const [searchParams, setSearchParams] = useSearchParams()
   const [isEditable, setIsEditable] = useState(false)
-
-  const editor: BlockNoteEditor = useBlockNote({
-    editable: false,
-    //! uploadFile: uploadFile,
+  const pageTitleRef = useRef<HTMLTextAreaElement>(null)
+  const pageReloadRef = useRef<Date>(new Date())
+  const editor: BlockNoteEditor = useCreateBlockNote({
+    uploadFile: uploadFile,
   })
   const { updatePage } = useUpdatePage({
     //! update pages after saving
-    onError: (error) => alert(`Error while saving: ${error.message}`),
+    onError: (error) => console.error(`Error while saving:`, error),
+    onSuccess: (data, variables, context) => {
+      if (data) {
+        console.log('Successfully saved', data, variables, context)
+      }
+    },
   })
   const { updatePageMeta } = useUpdatePageMeta({
-    onError: (error) => alert(`Error while saving page meta ${error.message}`),
+    onError: (error) =>
+      console.error(`Error while saving page meta ${error.message}`),
   })
 
   const [width, _setWidth] = useState(page?.width ?? 'standard')
@@ -116,19 +127,156 @@ export default function Page() {
     return []
   }, [page, pages])
 
+  const handleEditPageTitle = useCallback(
+    (_: React.ChangeEvent<HTMLTextAreaElement>) => {
+      if (pageTitleRef.current) {
+        // We need to reset the height momentarily to get the correct scrollHeight for the textarea
+        pageTitleRef.current.style['height'] = '0px'
+        const scrollHeight = pageTitleRef.current.scrollHeight
+
+        // We then set the height directly, outside of the render loop
+        // Trying to set this with state or a ref will product an incorrect value.
+        pageTitleRef.current.style.height = scrollHeight + 'px'
+      }
+    },
+    [pageTitleRef]
+  )
+
+  const handleEditPage = useCallback(() => {
+    setIsEditable(true)
+    editor.isEditable = true
+    editor?.focus()
+    editor._tiptapEditor.commands.scrollIntoView()
+  }, [editor, setIsEditable])
+
+  const handleBackupPage = useCallback(async () => {
+    console.log('handleBackupPage')
+    const body = await editor.blocksToHTMLLossy()
+    localStorage.setItem(
+      createLocalStorageKey(pageId),
+      JSON.stringify({
+        body,
+        title: pageTitleRef.current?.value ?? '',
+      })
+    )
+    console.log('isEditable', isEditable)
+    if (isEditable) {
+      //@ts-ignore
+      setSearchParams('edit', null)
+    }
+    // reload page to get new nonce
+    // window.location.reload()
+  }, [editor, pageId, isEditable, setSearchParams])
+
+  const handleSavePage = useCallback(async () => {
+    setIsEditable(false)
+    editor.isEditable = false
+    const body = await editor.blocksToHTMLLossy()
+    //@ts-ignore
+    updatePage({
+      id: parseInt(pageId!),
+      body,
+      title: pageTitleRef.current?.value ?? '',
+    })
+  }, [editor, pageId, updatePage])
+
   /**
    * Set the contentent of the editor
    */
   useEffect(() => {
     if (page && editor) {
       const fn = async () => {
-        const contentBlocks = await editor.tryParseHTMLToBlocks(page.body)
-        editor.replaceBlocks(editor.topLevelBlocks, contentBlocks)
+        const pageFromLocalStorage = getPageFromLocalStorage(page.id.toString())
+        const contentBlocks = await editor.tryParseHTMLToBlocks(
+          pageFromLocalStorage?.body ?? page.body
+        )
+
+        editor.replaceBlocks(editor.document, contentBlocks)
+        _setWidth(page.width)
+        editor.isEditable = false
       }
       setTimeout(fn, 0)
-      _setWidth(page.width)
     }
   }, [page, editor])
+
+  /**
+   * Define HotKeys for page
+   */
+  useHotkeys(
+    'e',
+    (ev) => {
+      ev.stopPropagation()
+      ev.preventDefault()
+      handleEditPage()
+    },
+    [handleEditPage, isEditable]
+  )
+  useHotkeys(
+    `ctrl+s`,
+    (ev) => {
+      if (isEditable) {
+        ev.stopPropagation()
+        handleSavePage()
+      }
+    },
+    { enableOnContentEditable: true, preventDefault: true },
+    [handleSavePage, isEditable]
+  )
+
+  /**
+   * Set the initial editor state based on the URL
+   */
+  useEffect(() => {
+    const hasEditParam = searchParams.has('edit')
+    if (hasEditParam && !isEditable) {
+      const fn = () => {
+        handleEditPage()
+        searchParams.delete('edit')
+        setSearchParams(searchParams)
+      }
+      setTimeout(fn, 10)
+    }
+  }, [handleEditPage, isEditable, searchParams, setSearchParams])
+
+  /**
+   * Set the initial editor state based on the local storage and delete the local storage if present
+   */
+  useEffect(() => {
+    const pageFromLocalStorage = JSON.parse(
+      localStorage.getItem(`[page, ${pageId}]`) ?? 'null'
+    )
+    if (pageFromLocalStorage) {
+      sessionStorage.removeItem(`[page, ${pageId}]`)
+    }
+  }, [handleEditPage, isEditable, pageId])
+
+  /**
+   * Set the automatic page reload, because the WordPress nonce is only valid for 12 - 24 hours.
+   */
+  useEffect(() => {
+    const initialLoadDate = new Date()
+    const checkAge = () => {
+      if (pageReloadRef.current) {
+        const currentDate = new Date()
+        const diffInMilliseconds =
+          currentDate.getTime() - pageReloadRef.current.getTime()
+        const diffInHours = diffInMilliseconds / HOUR_IN_MILLISCONDS
+        // Reload the page every 12 hours because the WordPress nonce is only guaranteed to be valid for 12 hours
+        if (diffInHours > 12) {
+          // save page to localstorage and reload storage
+          handleBackupPage()
+        }
+      }
+    }
+    pageReloadRef.current = initialLoadDate
+    const intervalId = setInterval(checkAge, HOUR_IN_MILLISCONDS)
+    window.addEventListener('focus', checkAge)
+
+    return () => {
+      clearInterval(intervalId)
+      window.removeEventListener('focus', checkAge)
+    }
+  }, [page, editor, handleBackupPage])
 
   return (
     <article
@@ -149,7 +297,7 @@ export default function Page() {
               breadcrumbs={[
                 ...breadcrumbs,
                 {
-                  title: page.title,
+                  title: pageFromLocalStorage?.title ?? page.title,
                   id: page.id.toString(),
                   path: `/page/${page.id}`,
                 },
@@ -194,16 +342,7 @@ export default function Page() {
               <Button
                 aria-label="Save page"
                 isIconOnly
-                onPress={async () => {
-                  setIsEditable(false)
-                  editor.isEditable = false
-                  const body = await editor.blocksToHTMLLossy()
-                  //@ts-ignore
-                  updatePage({
-                    id: parseInt(pageId!),
-                    body,
-                  })
-                }}
+                onPress={handleSavePage}
                 size="sm"
                 variant="light"
               >
@@ -215,11 +354,7 @@ export default function Page() {
               <Button
                 aria-label="Edit page"
                 isIconOnly
-                onPress={() => {
-                  setIsEditable(true)
-                  editor.isEditable = true
-                  editor.focus()
-                }}
+                onPress={handleEditPage}
                 size="sm"
                 variant="light"
               >
@@ -229,8 +364,19 @@ export default function Page() {
           )}
         </div>
         <h1 className="mt-0 break-words text-5xl leading-tight pl-6">
-          {page?.title}
+          <textarea
+            className={
+              'bg-transparent border-none flex-1 overflow-hidden py-0 resize-none w-full focus:border-none focus:shadow-none focus:outline-none focus:ring-transparent'
+            }
+            onChange={handleEditPageTitle}
+            ref={pageTitleRef}
+            defaultValue={pageFromLocalStorage?.title ?? page.title}
+            rows={1}
+            placeholder="Untitled Page"
+            disabled={!isEditable}
+          />
         </h1>
+
         <BlockNoteView editor={editor} className="pl-6" />
         <div className="pl-6" id="page-footer">
           <div className="text-default-500 text-sm">
@@ -243,5 +389,14 @@ export default function Page() {
         {/* //? Tags */}
       </div>
     </article>
+  )
+}
+function createLocalStorageKey(pageId: string | undefined): string {
+  return `['page', ${pageId}]`
+}
+
+function getPageFromLocalStorage(pageId: string | undefined) {
+  return JSON.parse(
+    localStorage.getItem(createLocalStorageKey(pageId)) ?? 'null'
   )
 }
