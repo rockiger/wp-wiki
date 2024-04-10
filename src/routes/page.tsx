@@ -246,7 +246,7 @@ export default function Page() {
       localStorage.getItem(`[page, ${pageId}]`) ?? 'null'
     )
     if (pageFromLocalStorage) {
-      sessionStorage.removeItem(`[page, ${pageId}]`)
+      localStorage.removeItem(`[page, ${pageId}]`)
     }
   }, [handleEditPage, isEditable, pageId])
 
@@ -344,6 +344,7 @@ export default function Page() {
                 isIconOnly
                 onPress={handleSavePage}
                 size="sm"
+                title="Save Page (Ctrl+S)"
                 variant="light"
               >
                 <SaveIcon size={22} strokeWidth={1} />
@@ -356,6 +357,7 @@ export default function Page() {
                 isIconOnly
                 onPress={handleEditPage}
                 size="sm"
+                title="Edit page (e)"
                 variant="light"
               >
                 <EditIcon size={22} strokeWidth={1} />
