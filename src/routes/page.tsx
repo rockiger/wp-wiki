@@ -1,7 +1,3 @@
-import { BlockNoteEditor } from '@blocknote/core'
-import { BlockNoteView, useCreateBlockNote } from '@blocknote/react'
-import '@blocknote/react/style.css'
-import './page.css'
 import cx from 'classix'
 import {
   LoaderFunctionArgs,
@@ -28,10 +24,10 @@ import {
 } from '../api'
 import Breadcrumbs from '../components/Breadcrumbs'
 
-// import './page.css'
 import type { RouteItem } from '../components/Sidebar'
 import { QueryClient } from '@tanstack/react-query'
 import { Button, Chip } from '@nextui-org/react'
+import { Editor } from '../components/Editor'
 
 export const loader =
   (queryClient: QueryClient) =>
@@ -54,9 +50,6 @@ export default function Page() {
   const [isEditable, setIsEditable] = useState(false)
   const pageTitleRef = useRef<HTMLTextAreaElement>(null)
   const pageReloadRef = useRef<Date>(new Date())
-  const editor: BlockNoteEditor = useCreateBlockNote({
-    uploadFile: uploadFile,
-  })
   const { updatePage } = useUpdatePage({
     //! update pages after saving
     onError: (error) => console.error(`Error while saving:`, error),
@@ -144,14 +137,13 @@ export default function Page() {
 
   const handleEditPage = useCallback(() => {
     setIsEditable(true)
-    editor.isEditable = true
-    editor?.focus()
-    editor._tiptapEditor.commands.scrollIntoView()
-  }, [editor, setIsEditable])
+    //! use some lexical stuff here 
+    //! editor._tiptapEditor.commands.scrollIntoView()
+  }, [ setIsEditable])
 
   const handleBackupPage = useCallback(async () => {
     console.log('handleBackupPage')
-    const body = await editor.blocksToHTMLLossy()
+    const body = 'use some lexical stuff here'
     localStorage.setItem(
       createLocalStorageKey(pageId),
       JSON.stringify({
@@ -166,38 +158,19 @@ export default function Page() {
     }
     // reload page to get new nonce
     // window.location.reload()
-  }, [editor, pageId, isEditable, setSearchParams])
+  }, [pageId, isEditable, setSearchParams])
 
   const handleSavePage = useCallback(async () => {
     setIsEditable(false)
-    editor.isEditable = false
-    const body = await editor.blocksToHTMLLossy()
+    //! editor.isEditable = false
+    const body = '//! use some lexical stuff here'
     //@ts-ignore
     updatePage({
       id: parseInt(pageId!),
       body,
       title: pageTitleRef.current?.value ?? '',
     })
-  }, [editor, pageId, updatePage])
-
-  /**
-   * Set the contentent of the editor
-   */
-  useEffect(() => {
-    if (page && editor) {
-      const fn = async () => {
-        const pageFromLocalStorage = getPageFromLocalStorage(page.id.toString())
-        const contentBlocks = await editor.tryParseHTMLToBlocks(
-          pageFromLocalStorage?.body ?? page.body
-        )
-
-        editor.replaceBlocks(editor.document, contentBlocks)
-        _setWidth(page.width)
-        editor.isEditable = false
-      }
-      setTimeout(fn, 0)
-    }
-  }, [page, editor])
+  }, [pageId, updatePage])
 
   /**
    * Define HotKeys for page
@@ -276,7 +249,9 @@ export default function Page() {
       clearInterval(intervalId)
       window.removeEventListener('focus', checkAge)
     }
-  }, [page, editor, handleBackupPage])
+  }, [page, handleBackupPage])
+
+  console.log('body', page.body)
 
   return (
     <article
@@ -332,7 +307,7 @@ export default function Page() {
                 isIconOnly
                 onPress={() => {
                   setIsEditable(false)
-                  editor.isEditable = false
+                  //! Use some lexical method here
                 }}
                 size="sm"
                 variant="light"
@@ -379,7 +354,18 @@ export default function Page() {
           />
         </h1>
 
-        <BlockNoteView editor={editor} className="pl-6" />
+        <Editor
+          html={page.body}
+          /* //! redo with useCallback */
+          handleSave={(
+            () => (html: string) =>
+              updatePage({
+                id: parseInt(pageId!),
+                body: html,
+                title: pageTitleRef.current?.value ?? '',
+              })
+          )()}
+        />
         <div className="pl-6" id="page-footer">
           <div className="text-default-500 text-sm">
             Last updated on{' '}

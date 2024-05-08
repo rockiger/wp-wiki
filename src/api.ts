@@ -33,7 +33,7 @@ apiFetch.use(
   apiFetch.createRootURLMiddleware(
     import.meta.env.PROD
       ? `${reactPress?.api.rest_url}`
-      : 'http://fulcrum.local/wp-json/'
+      : 'http://127.0.0.1:8080/wp-json/'
   )
 )
 
@@ -341,7 +341,7 @@ export const uploadFile = async (file: File) => {
     file.name ?? file.type.replace('/', '.') ?? 'fuckyou'
   )
 
-  const response = await fetch('http://fulcrum.local/wp-json/wp/v2/media', {
+  const response = await fetch('http://127.0.0.1:8080/wp-json/wp/v2/media', {
     method: 'POST',
     body: formData,
     headers: new Headers({
