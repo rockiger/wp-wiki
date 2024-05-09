@@ -84,13 +84,13 @@ import {
 	DropdownSection,
 	DropdownTrigger,
 } from "@nextui-org/react";
-import { IconType } from "react-icons";
 import {
 	TbPlus as AddIcon,
 	TbAlignCenter as AlignCenterIcon,
 	TbAlignJustified as AlignJustifiedIcon,
 	TbAlignLeft as AlignLeftIcon,
 	TbAlignRight as AlignRightIcon,
+	TbBold as BoldIcon,
 	TbList as BulletListIcon,
 	TbCaretRight as CaretRightIcon,
 	TbListCheck as CheckListIcon,
@@ -99,6 +99,7 @@ import {
 	TbColumns3 as ColumnsIcon,
 	TbVectorTriangle as DiagramIcon,
 	TbPlusMinus as EquationIcon,
+	TbTypography as FontIcon,
 	TbGif as GifIcon,
 	TbH1 as H1Icon,
 	TbH2 as H2Icon,
@@ -109,7 +110,9 @@ import {
 	TbSeparatorHorizontal as HorizontalRuleIcon,
 	TbPhoto as ImageIcon,
 	TbIndentIncrease as IndentIcon,
+	TbItalic as ItalicIcon,
 	TbLetterCase as LetterCaseIcon,
+	TbLink as LinkIcon,
 	TbListNumbers as NumberListIcon,
 	TbIndentDecrease as OutdentIcon,
 	TbPageBreak as PageBreakIcon,
@@ -121,6 +124,7 @@ import {
 	TbSubscript as SubscriptIcon,
 	TbSuperscript as SuperscriptIcon,
 	TbTable as TableIcon,
+	TbUnderline as UnderlineIcon,
 	TbArrowBackUp as UndoIcon,
 } from "react-icons/tb";
 import { cn } from "../../../../lib/utils";
@@ -147,18 +151,18 @@ import { InsertTableDialog } from "../TablePlugin";
 import FontSize from "./fontSize";
 
 const blockTypeToBlockIcon = {
-	bullet: <BulletListIcon />,
-	check: <CheckListIcon />,
-	code: <CodeIcon />,
-	h1: <H1Icon />,
-	h2: <H2Icon />,
-	h3: <H3Icon />,
-	h4: <H4Icon />,
-	h5: <H5Icon />,
-	h6: <H6Icon />,
-	number: <NumberListIcon />,
-	paragraph: <ParagraphIcon />,
-	quote: <QuoteIcon />,
+	bullet: <BulletListIcon size={20} />,
+	check: <CheckListIcon size={20} />,
+	code: <CodeIcon size={20} />,
+	h1: <H1Icon size={20} />,
+	h2: <H2Icon size={20} />,
+	h3: <H3Icon size={20} />,
+	h4: <H4Icon size={20} />,
+	h5: <H5Icon size={20} />,
+	h6: <H6Icon size={20} />,
+	number: <NumberListIcon size={20} />,
+	paragraph: <ParagraphIcon size={20} />,
+	quote: <QuoteIcon size={20} />,
 };
 
 const blockTypeToBlockName = {
@@ -226,33 +230,33 @@ const ELEMENT_FORMAT_OPTIONS: {
 	};
 } = {
 	center: {
-		icon: <AlignCenterIcon />,
-		iconRTL: <AlignCenterIcon />,
+		icon: <AlignCenterIcon size={20} />,
+		iconRTL: <AlignCenterIcon size={20} />,
 		name: "Center Align",
 	},
 	end: {
-		icon: <AlignRightIcon />,
-		iconRTL: <AlignLeftIcon />,
+		icon: <AlignRightIcon size={20} />,
+		iconRTL: <AlignLeftIcon size={20} />,
 		name: "End Align",
 	},
 	justify: {
-		icon: <AlignJustifiedIcon />,
-		iconRTL: <AlignJustifiedIcon />,
+		icon: <AlignJustifiedIcon size={20} />,
+		iconRTL: <AlignJustifiedIcon size={20} />,
 		name: "Justify Align",
 	},
 	left: {
-		icon: <AlignLeftIcon />,
-		iconRTL: <AlignLeftIcon />,
+		icon: <AlignLeftIcon size={20} />,
+		iconRTL: <AlignLeftIcon size={20} />,
 		name: "Left Align",
 	},
 	right: {
-		icon: <AlignRightIcon />,
-		iconRTL: <AlignRightIcon />,
+		icon: <AlignRightIcon size={20} />,
+		iconRTL: <AlignRightIcon size={20} />,
 		name: "Right Align",
 	},
 	start: {
-		icon: <AlignLeftIcon />,
-		iconRTL: <AlignRightIcon />,
+		icon: <AlignLeftIcon size={20} />,
+		iconRTL: <AlignRightIcon size={20} />,
 		name: "Start Align",
 	},
 };
@@ -354,9 +358,11 @@ function BlockFormatDropDown({
 				<Button
 					aria-label="Formatting options for text style"
 					isDisabled={isDisabled}
+					isIconOnly
+					size="sm"
 					variant="light"
 				>
-					{blockTypeToBlockIcon[blockType]} {blockTypeToBlockName[blockType]}
+					{blockTypeToBlockIcon[blockType]}
 				</Button>
 			</DropdownTrigger>
 			<DropdownMenu arial-label="Formatting options for text style">
@@ -463,9 +469,12 @@ function FontDropDown({
 			<DropdownTrigger>
 				<Button
 					aria-label={buttonAriaLabel}
+					className="text-sm"
 					isDisabled={isDisabled}
+					size="sm"
 					variant="light"
 				>
+					<FontIcon size={20} />
 					{value}
 				</Button>
 			</DropdownTrigger>
@@ -508,9 +517,11 @@ function ElementFormatDropdown({
 				<Button
 					aria-label="Formatting options for text style"
 					isDisabled={isDisabled}
+					isIconOnly
+					size="sm"
 					variant="light"
 				>
-					{isRTL ? formatOption.iconRTL : formatOption.icon} {formatOption.name}
+					{isRTL ? formatOption.iconRTL : formatOption.icon}
 				</Button>
 			</DropdownTrigger>
 			<DropdownMenu arial-label="Formatting options for text style">
@@ -575,7 +586,9 @@ function ElementFormatDropdown({
 					onClick={() => {
 						editor.dispatchCommand(OUTDENT_CONTENT_COMMAND, undefined);
 					}}
-					startContent={isRTL ? <IndentIcon /> : <OutdentIcon />}
+					startContent={
+						isRTL ? <IndentIcon size={20} /> : <OutdentIcon size={20} />
+					}
 				>
 					Outdent
 				</DropdownItem>
@@ -583,7 +596,9 @@ function ElementFormatDropdown({
 					onClick={() => {
 						editor.dispatchCommand(INDENT_CONTENT_COMMAND, undefined);
 					}}
-					startContent={isRTL ? <OutdentIcon /> : <IndentIcon />}
+					startContent={
+						isRTL ? <OutdentIcon size={20} /> : <IndentIcon size={20} />
+					}
 				>
 					Indent
 				</DropdownItem>
@@ -915,7 +930,10 @@ export default function ToolbarPlugin({
 	};
 
 	return (
-		<div id="toolbar" className="flex mb-[1px] p-1 h-8">
+		<div
+			id="toolbar"
+			className="flex mb-[12px] p-2 border border-divider rounded-lg"
+		>
 			<Button
 				aria-label="Undo"
 				isDisabled={!canUndo || !isEditable}
@@ -945,7 +963,7 @@ export default function ToolbarPlugin({
 			>
 				<RedoIcon size={22} />
 			</Button>
-			<Divider orientation="vertical" />
+			<Divider className="h-8 mx-1" orientation="vertical" />
 			{blockType in blockTypeToBlockName && activeEditor === editor && (
 				<>
 					<BlockFormatDropDown
@@ -954,7 +972,7 @@ export default function ToolbarPlugin({
 						rootType={rootType}
 						editor={editor}
 					/>
-					<Divider orientation="vertical" />
+					<Divider className="h-8 mx-1" orientation="vertical" />
 				</>
 			)}
 			{blockType === "code" ? (
@@ -963,9 +981,10 @@ export default function ToolbarPlugin({
 						<Button
 							aria-label="Select language"
 							isDisabled={!isEditable}
+							size="sm"
 							variant="light"
 						>
-							getLanguageFriendlyName(codeLanguage)
+							{getLanguageFriendlyName(codeLanguage)}
 						</Button>
 					</DropdownTrigger>
 					<DropdownMenu aria-label="Select language">
@@ -992,43 +1011,52 @@ export default function ToolbarPlugin({
 						value={fontFamily}
 						editor={editor}
 					/>
-					<Divider orientation="vertical" />
+					<Divider className="h-8 mx-1" orientation="vertical" />
 					<FontSize
 						selectionFontSize={fontSize.slice(0, -2)}
 						editor={editor}
 						disabled={!isEditable}
 					/>
-					<Divider orientation="vertical" />
-					<button
-						disabled={!isEditable}
-						onClick={() => {
-							activeEditor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold");
-						}}
-						className={`toolbar-item spaced ${isBold ? "active" : ""}`}
-						title={IS_APPLE ? "Bold (⌘B)" : "Bold (Ctrl+B)"}
-						type="button"
+					<Divider className="h-8 mx-1" orientation="vertical" />
+					<Button
 						aria-label={`Format text as bold. Shortcut: ${
 							IS_APPLE ? "⌘B" : "Ctrl+B"
 						}`}
+						isDisabled={!isEditable}
+						isIconOnly
+						onClick={() => {
+							activeEditor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold");
+						}}
+						className={cn(isBold && "bg-blue-50")}
+						title={IS_APPLE ? "Bold (⌘B)" : "Bold (Ctrl+B)"}
+						size="sm"
+						type="button"
+						variant="light"
 					>
-						<i className="format bold" />
-					</button>
-					<button
-						disabled={!isEditable}
+						<BoldIcon size={20} />
+					</Button>
+					<Button
+						isDisabled={!isEditable}
+						isIconOnly
+						size="sm"
+						variant="light"
 						onClick={() => {
 							activeEditor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic");
 						}}
-						className={`toolbar-item spaced ${isItalic ? "active" : ""}`}
+						className={cn(isItalic && "bg-blue-50")}
 						title={IS_APPLE ? "Italic (⌘I)" : "Italic (Ctrl+I)"}
 						type="button"
 						aria-label={`Format text as italics. Shortcut: ${
 							IS_APPLE ? "⌘I" : "Ctrl+I"
 						}`}
 					>
-						<i className="format italic" />
-					</button>
-					<button
-						disabled={!isEditable}
+						<ItalicIcon size={20} />
+					</Button>
+					<Button
+						isDisabled={!isEditable}
+						isIconOnly
+						size="sm"
+						variant="light"
 						onClick={() => {
 							activeEditor.dispatchCommand(FORMAT_TEXT_COMMAND, "underline");
 						}}
@@ -1039,30 +1067,36 @@ export default function ToolbarPlugin({
 							IS_APPLE ? "⌘U" : "Ctrl+U"
 						}`}
 					>
-						<i className="format underline" />
-					</button>
-					<button
-						disabled={!isEditable}
+						<UnderlineIcon size={20} />
+					</Button>
+					<Button
+						isDisabled={!isEditable}
+						isIconOnly
+						size="sm"
+						variant="light"
 						onClick={() => {
 							activeEditor.dispatchCommand(FORMAT_TEXT_COMMAND, "code");
 						}}
-						className={`toolbar-item spaced ${isCode ? "active" : ""}`}
+						className={cn(isCode && "bg-blue-50")}
 						title="Insert code block"
 						type="button"
 						aria-label="Insert code block"
 					>
-						<i className="format code" />
-					</button>
-					<button
-						disabled={!isEditable}
+						<CodeIcon size={20} />
+					</Button>
+					<Button
+						isDisabled={!isEditable}
+						isIconOnly
+						size="sm"
+						variant="light"
 						onClick={insertLink}
-						className={`toolbar-item spaced ${isLink ? "active" : ""}`}
+						className={cn(isLink && "bg-blue-50")}
 						aria-label="Insert link"
 						title="Insert link"
 						type="button"
 					>
-						<i className="format link" />
-					</button>
+						<LinkIcon size={20} />
+					</Button>
 					<DropdownColorPicker
 						disabled={!isEditable}
 						buttonClassName="toolbar-item color-picker"
@@ -1086,9 +1120,11 @@ export default function ToolbarPlugin({
 							<Button
 								aria-label="Formatting options for additional text styles"
 								isDisabled={!isEditable}
+								isIconOnly
+								size="sm"
 								variant="light"
 							>
-								<LetterCaseIcon />
+								<LetterCaseIcon size={20} />
 							</Button>
 						</DropdownTrigger>
 						<DropdownMenu aria-label="Formatting options for text style">
@@ -1145,16 +1181,17 @@ export default function ToolbarPlugin({
 							</DropdownItem>
 						</DropdownMenu>
 					</Dropdown>
-					<Divider orientation="vertical" />
+					<Divider className="h-8 mx-1" orientation="vertical" />
 					<Dropdown isDisabled={!isEditable}>
 						<DropdownTrigger>
 							<Button
 								aria-label="Insert specialized editor node"
 								isDisabled={!isEditable}
+								isIconOnly
+								size="sm"
 								variant="light"
 							>
-								<AddIcon />
-								Insert
+								<AddIcon size={20} />
 							</Button>
 						</DropdownTrigger>
 						<DropdownMenu aria-label="Insert specialized editor node">
@@ -1165,7 +1202,7 @@ export default function ToolbarPlugin({
 										undefined,
 									);
 								}}
-								startContent={<HorizontalRuleIcon />}
+								startContent={<HorizontalRuleIcon size={20} />}
 							>
 								Horizontal Rule
 							</DropdownItem>
@@ -1174,7 +1211,7 @@ export default function ToolbarPlugin({
 									activeEditor.dispatchCommand(INSERT_PAGE_BREAK, undefined);
 								}}
 								className="item"
-								startContent={<PageBreakIcon />}
+								startContent={<PageBreakIcon size={20} />}
 							>
 								Page Break
 							</DropdownItem>
@@ -1187,7 +1224,7 @@ export default function ToolbarPlugin({
 										/>
 									));
 								}}
-								startContent={<ImageIcon />}
+								startContent={<ImageIcon size={20} />}
 							>
 								Image
 							</DropdownItem>
@@ -1200,20 +1237,9 @@ export default function ToolbarPlugin({
 										/>
 									));
 								}}
-								startContent={<ImageIcon />}
+								startContent={<ImageIcon size={20} />}
 							>
 								Inline Image
-							</DropdownItem>
-							<DropdownItem
-								onClick={() =>
-									insertGifOnClick({
-										altText: "Cat typing on a laptop",
-										src: catTypingGif,
-									})
-								}
-								startContent={<GifIcon />}
-							>
-								GIF
 							</DropdownItem>
 							<DropdownItem
 								onClick={() => {
@@ -1235,7 +1261,7 @@ export default function ToolbarPlugin({
 										/>
 									));
 								}}
-								startContent={<TableIcon />}
+								startContent={<TableIcon size={20} />}
 							>
 								Table
 							</DropdownItem>
@@ -1248,7 +1274,7 @@ export default function ToolbarPlugin({
 										/>
 									));
 								}}
-								startContent={<CheckListIcon />}
+								startContent={<CheckListIcon size={20} />}
 							>
 								Poll
 							</DropdownItem>
@@ -1261,7 +1287,7 @@ export default function ToolbarPlugin({
 										/>
 									));
 								}}
-								startContent={<ColumnsIcon />}
+								startContent={<ColumnsIcon size={20} />}
 							>
 								Columns Layout
 							</DropdownItem>
@@ -1274,7 +1300,7 @@ export default function ToolbarPlugin({
 										/>
 									));
 								}}
-								startContent={<EquationIcon />}
+								startContent={<EquationIcon size={20} />}
 							>
 								Equation
 							</DropdownItem>
@@ -1286,7 +1312,7 @@ export default function ToolbarPlugin({
 										root.append(stickyNode);
 									});
 								}}
-								startContent={<StickyIcon />}
+								startContent={<StickyIcon size={20} />}
 							>
 								Sticky Note
 							</DropdownItem>
@@ -1294,7 +1320,7 @@ export default function ToolbarPlugin({
 								onClick={() => {
 									editor.dispatchCommand(INSERT_COLLAPSIBLE_COMMAND, undefined);
 								}}
-								startContent={<CaretRightIcon />}
+								startContent={<CaretRightIcon size={20} />}
 							>
 								Collapsible container
 							</DropdownItem>
@@ -1318,7 +1344,7 @@ export default function ToolbarPlugin({
 					</Dropdown>
 				</>
 			)}
-			<Divider orientation="vertical" />
+			<Divider className="h-8 mx-1" orientation="vertical" />
 			<ElementFormatDropdown
 				isDisabled={!isEditable}
 				value={elementFormat}
