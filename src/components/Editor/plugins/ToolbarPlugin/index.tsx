@@ -370,6 +370,7 @@ function BlockFormatDropDown({
 					className={cn(blockType === "paragraph" && "bg-blue-50")}
 					onClick={formatParagraph}
 					startContent={blockTypeToBlockIcon.paragraph}
+					title="Paragraph"
 				>
 					Normal
 				</DropdownItem>
@@ -377,6 +378,7 @@ function BlockFormatDropDown({
 					className={cn(blockType === "h1" && "bg-blue-50")}
 					onClick={() => formatHeading("h1")}
 					startContent={blockTypeToBlockIcon.h1}
+					title="Heading 1"
 				>
 					Heading 1
 				</DropdownItem>
@@ -391,6 +393,7 @@ function BlockFormatDropDown({
 					className={cn(blockType === "h3" && "bg-blue-50")}
 					onClick={() => formatHeading("h3")}
 					startContent={blockTypeToBlockIcon.h3}
+					title="Heading 3"
 				>
 					Heading 3
 				</DropdownItem>
@@ -405,6 +408,7 @@ function BlockFormatDropDown({
 					className={cn(blockType === "number" && "bg-blue-50")}
 					onClick={formatNumberedList}
 					startContent={blockTypeToBlockIcon.number}
+					title="Numbered List"
 				>
 					Numbered List
 				</DropdownItem>
@@ -412,6 +416,7 @@ function BlockFormatDropDown({
 					className={cn(blockType === "check" && "bg-blue-50")}
 					onClick={formatCheckList}
 					startContent={blockTypeToBlockIcon.check}
+					title="Check List"
 				>
 					Check List
 				</DropdownItem>
@@ -419,6 +424,7 @@ function BlockFormatDropDown({
 					className={cn(blockType === "quote" && "bg-blue-50")}
 					onClick={formatQuote}
 					startContent={blockTypeToBlockIcon.quote}
+					title="Quote"
 				>
 					Quote
 				</DropdownItem>
@@ -426,6 +432,7 @@ function BlockFormatDropDown({
 					className={cn(blockType === "code" && "bg-blue-50")}
 					onClick={formatCode}
 					startContent={blockTypeToBlockIcon.code}
+					title="Code Block"
 				>
 					Code Block
 				</DropdownItem>
@@ -1007,7 +1014,8 @@ export default function ToolbarPlugin({
 				<>
 					<FontDropDown
 						isDisabled={!isEditable}
-						style={"font-family"}
+						// eslint-disable-next-line react/style-prop-object
+						style="font-family"
 						value={fontFamily}
 						editor={editor}
 					/>
