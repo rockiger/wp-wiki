@@ -257,7 +257,7 @@ export default function Page() {
 			className="no-bg-scrollbar pb-4 w-screen lg:w-auto"
 			id="scrollwrapper"
 			key={pageId}
-			style={{ height: "calc(100vh - 4rem - 2rem)", overflowY: "auto" }}
+			style={{ height: "calc(100vh - 4rem)", overflowY: "auto" }}
 		>
 			<div
 				className={cx(
@@ -265,7 +265,7 @@ export default function Page() {
 					width === "wide" ? "w-full" : "w-[44rem]",
 				)}
 			>
-				<div className="flex h-8 items-center justify-between">
+				<div className="border-b border-divider flex h-11 items-center justify-between px-6 py-2">
 					<div className="flex gap-2 items-center">
 						<Breadcrumbs
 							breadcrumbs={[
@@ -276,7 +276,6 @@ export default function Page() {
 									path: `/page/${page.id}`,
 								},
 							]}
-							className="pl-6"
 						/>
 						{isEditable && (
 							<Chip color="success" variant="flat">
@@ -341,19 +340,6 @@ export default function Page() {
 						</div>
 					)}
 				</div>
-				<h1 className="mt-0 break-words text-5xl leading-tight pl-6">
-					<textarea
-						className={
-							"bg-transparent border-none flex-1 overflow-hidden py-0 resize-none w-full focus:border-none focus:shadow-none focus:outline-none focus:ring-transparent"
-						}
-						onChange={handleEditPageTitle}
-						ref={pageTitleRef}
-						defaultValue={pageFromLocalStorage?.title ?? page.title}
-						rows={1}
-						placeholder="Untitled Page"
-						disabled={!isEditable}
-					/>
-				</h1>
 
 				<Playground />
 				<div className="pl-6" id="page-footer">

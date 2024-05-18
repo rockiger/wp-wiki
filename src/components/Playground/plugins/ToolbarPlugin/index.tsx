@@ -76,7 +76,6 @@ import { IS_APPLE } from "../../shared/environment";
 
 import useModal from "../../hooks/useModal";
 import catTypingGif from "../../images/cat-typing.gif";
-import { $createStickyNode } from "../../nodes/StickyNode";
 import DropDown, { DropDownItem } from "../../ui/DropDown";
 import DropdownColorPicker from "../../ui/DropdownColorPicker";
 import { getSelectedNode } from "../../utils/getSelectedNode";
@@ -858,7 +857,7 @@ export default function ToolbarPlugin({
 	};
 
 	return (
-		<div className="toolbar">
+		<div className="toolbar border-b border-divider">
 			<button
 				disabled={!canUndo || !isEditable}
 				onClick={() => {
@@ -1126,19 +1125,7 @@ export default function ToolbarPlugin({
 							<i className="icon image" />
 							<span className="text">Inline Image</span>
 						</DropDownItem>
-						<DropDownItem
-							onClick={() =>
-								insertGifOnClick({
-									altText: "Cat typing on a laptop",
-									src: catTypingGif,
-								})
-							}
-							className="item"
-						>
-							<i className="icon gif" />
-							<span className="text">GIF</span>
-						</DropDownItem>
-						<DropDownItem
+						{/*<DropDownItem
 							onClick={() => {
 								activeEditor.dispatchCommand(
 									INSERT_EXCALIDRAW_COMMAND,
@@ -1149,7 +1136,7 @@ export default function ToolbarPlugin({
 						>
 							<i className="icon diagram-2" />
 							<span className="text">Excalidraw</span>
-						</DropDownItem>
+						</DropDownItem>*/}
 						<DropDownItem
 							onClick={() => {
 								showModal("Insert Table", (onClose) => (
@@ -1207,20 +1194,7 @@ export default function ToolbarPlugin({
 							<i className="icon equation" />
 							<span className="text">Equation</span>
 						</DropDownItem>
-						<DropDownItem
-							onClick={() => {
-								editor.update(() => {
-									const root = $getRoot();
-									const stickyNode = $createStickyNode(0, 0);
-									root.append(stickyNode);
-								});
-							}}
-							className="item"
-						>
-							<i className="icon sticky" />
-							<span className="text">Sticky Note</span>
-						</DropDownItem>
-						<DropDownItem
+						{/* //! <DropDownItem
 							onClick={() => {
 								editor.dispatchCommand(INSERT_COLLAPSIBLE_COMMAND, undefined);
 							}}
@@ -1228,7 +1202,7 @@ export default function ToolbarPlugin({
 						>
 							<i className="icon caret-right" />
 							<span className="text">Collapsible container</span>
-						</DropDownItem>
+						</DropDownItem> */}
 						{EmbedConfigs.map((embedConfig) => (
 							<DropDownItem
 								key={embedConfig.type}

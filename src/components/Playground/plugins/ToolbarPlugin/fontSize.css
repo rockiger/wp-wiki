@@ -4,11 +4,11 @@
   color: #777;
   border-radius: 5px;
   border-color: grey;
-  height: 21px;
+  height: 24px;
   margin-top: 5px;
   padding: 2px 4px;
   text-align: center;
-  width: 20px;
+  width: 26px;
 }
 
 input[type='number']::-webkit-outer-spin-button,

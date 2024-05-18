@@ -316,6 +316,9 @@
 .PlaygroundEditorTheme__listItem {
   margin: 0 32px;
 }
+.PlaygroundEditorTheme__listItem:focus-visible {
+  outline: none;
+}
 .PlaygroundEditorTheme__listItemChecked,
 .PlaygroundEditorTheme__listItemUnchecked {
   position: relative;
