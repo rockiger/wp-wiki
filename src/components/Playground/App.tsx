@@ -29,6 +29,13 @@ import TypingPerfPlugin from "./plugins/TypingPerfPlugin";
 import PlaygroundEditorTheme from "./themes/PlaygroundEditorTheme";
 
 import "./index.css";
+import { SavingPlugin } from "../Editor/SavingPlugin";
+import { LoadingPlugin } from "./plugins/LoadingPlugin";
+
+interface PlaygroundProps {
+	html: string;
+	handleSave: (html: string) => void;
+}
 
 console.warn(
 	"If you are profiling the playground app, please ensure you turn off the debug view. You can disable it by pressing on the settings control in the bottom-left of your screen and toggling the debug view setting.",
@@ -114,7 +121,7 @@ function $prepopulatedRichText() {
 	}
 }
 
-function Playground(): JSX.Element {
+function Playground({ html, handleSave }: PlaygroundProps): JSX.Element {
 	const {
 		settings: { isCollab, emptyEditor, measureTypingPerf },
 	} = useSettings();
@@ -146,14 +153,18 @@ function Playground(): JSX.Element {
 					</SharedAutocompleteContext>
 				</TableContext>
 			</SharedHistoryContext>
+			<LoadingPlugin html={html} />
+			<SavingPlugin handleSave={handleSave} />
 		</LexicalComposer>
 	);
 }
 
-export default function PlaygroundApp(): JSX.Element {
+export default function PlaygroundApp(
+	playgroundProps: PlaygroundProps,
+): JSX.Element {
 	return (
 		<SettingsContext>
-			<Playground />
+			<Playground {...playgroundProps} />
 		</SettingsContext>
 	);
 }

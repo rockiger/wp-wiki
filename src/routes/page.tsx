@@ -341,7 +341,18 @@ export default function Page() {
 					)}
 				</div>
 
-				<Playground />
+				<Playground
+					html={page.body}
+					handleSave={(
+						() => (html: string) =>
+							updatePage({
+								// biome-ignore lint/style/noNonNullAssertion: <explanation>
+								id: Number.parseInt(pageId!),
+								body: html,
+								title: pageTitleRef.current?.value ?? "",
+							})
+					)()}
+				/>
 				<div className="pl-6" id="page-footer">
 					<div className="text-default-500 text-sm">
 						Last updated on{" "}
