@@ -22,11 +22,24 @@ import { $createTextNode, $getRoot, COMMAND_PRIORITY_EDITOR } from "lexical";
 import * as React from "react";
 import { useCallback, useEffect, useState } from "react";
 
+import { Button } from "@nextui-org/react";
 import { PLAYGROUND_TRANSFORMERS } from "../MarkdownTransformers";
 import {
 	SPEECH_TO_TEXT_COMMAND,
 	SUPPORT_SPEECH_RECOGNITION,
 } from "../SpeechToTextPlugin";
+
+import {
+	TbEdit as EditIcon,
+	TbEditOff as EditOffIcon,
+	TbDeviceFloppy as SaveIcon,
+	TbViewportNarrow as ViewportNarrowIcon,
+	TbViewportWide as ViewportWideIcon,
+} from "react-icons/tb";
+import Breadcrumbs from "../../../Breadcrumbs";
+import type { RouteItem } from "../../../Sidebar";
+import { SAVE_COMMAND } from "../SavingPlugin";
+import ToolbarPlugin from "../ToolbarPlugin";
 
 async function sendEditorState(editor: LexicalEditor): Promise<void> {
 	const stringifiedEditorState = JSON.stringify(editor.getEditorState());
@@ -68,14 +81,22 @@ async function validateEditorState(editor: LexicalEditor): Promise<void> {
 
 export default function ActionsPlugin({
 	isRichText,
+	breadcrumbs,
+	useLinkEditMode,
+	useWidth,
 }: {
 	isRichText: boolean;
+	breadcrumbs: RouteItem[];
+	useLinkEditMode: [boolean, React.Dispatch<React.SetStateAction<boolean>>];
+	useWidth: [string, (w: "standard" | "wide") => void];
 }): JSX.Element {
 	const [editor] = useLexicalComposerContext();
 	const [isEditable, setIsEditable] = useState(() => editor.isEditable());
 	const [isSpeechToText, setIsSpeechToText] = useState(false);
 	const [connected, setConnected] = useState(false);
 	const { isCollabActive } = useCollaborationContext();
+	const [isLinkEditMode, setIsLinkEditMode] = useLinkEditMode;
+	const [width, setWidth] = useWidth;
 
 	useEffect(() => {
 		return mergeRegister(
@@ -133,61 +154,119 @@ export default function ActionsPlugin({
 	}, [editor]);
 
 	return (
-		<div className="actions">
-			{SUPPORT_SPEECH_RECOGNITION && (
-				<button
-					onClick={() => {
-						editor.dispatchCommand(SPEECH_TO_TEXT_COMMAND, !isSpeechToText);
-						setIsSpeechToText(!isSpeechToText);
+		<div className="actions border-b border-divider flex h-11 items-center justify-between pr-6 py-2">
+			<div>
+				{isEditable && isRichText ? (
+					<ToolbarPlugin setIsLinkEditMode={setIsLinkEditMode} />
+				) : (
+					<Breadcrumbs breadcrumbs={breadcrumbs} className="pl-6" />
+				)}
+			</div>
+			<div className="flex items-center mr-4">
+				{/* //! {SUPPORT_SPEECH_RECOGNITION && (
+					<button
+						onClick={() => {
+							editor.dispatchCommand(SPEECH_TO_TEXT_COMMAND, !isSpeechToText);
+							setIsSpeechToText(!isSpeechToText);
+						}}
+						className={
+							"action-button action-button-mic " +
+							(isSpeechToText ? "active" : "")
+						}
+						title="Speech To Text"
+						aria-label={`${
+							isSpeechToText ? "Enable" : "Disable"
+						} speech to text`}
+					>
+						<i className="mic" />
+					</button>
+				)} */}
+				{/* Width Toggle */}
+				{/* Save Button */}
+				{isEditable ? (
+					<React.Fragment>
+						<Button
+							aria-label="Revert page without saving"
+							isIconOnly
+							onPress={() => {
+								width === "standard" ? setWidth("wide") : setWidth("standard");
+							}}
+							size="sm"
+							variant="light"
+						>
+							{width === "wide" ? (
+								<ViewportNarrowIcon size={22} strokeWidth={1} />
+							) : (
+								<ViewportWideIcon size={22} strokeWidth={1} />
+							)}
+						</Button>
+						<Button
+							aria-label="Revert page without saving"
+							isIconOnly
+							onPress={() => {
+								setIsEditable(false);
+								editor.setEditable(!editor.isEditable());
+							}}
+							size="sm"
+							variant="light"
+						>
+							<EditOffIcon size={22} strokeWidth={1} />
+						</Button>
+					</React.Fragment>
+				) : (
+					<div className="text-default-500 text-sm">
+						Last updated on{" "}
+						{new Intl.DateTimeFormat("en-US", { dateStyle: "long" }).format(
+							new Date(),
+						)}
+					</div>
+				)}
+				<Button
+					aria-label={!isEditable ? "Stop editing" : "Edit page"}
+					isIconOnly
+					onPress={() => {
+						// Send latest editor state to commenting validation server
+						if (isEditable) {
+							sendEditorState(editor);
+							editor.dispatchCommand(SAVE_COMMAND, "");
+						}
+						editor.setEditable(!editor.isEditable());
 					}}
-					className={
-						"action-button action-button-mic " +
-						(isSpeechToText ? "active" : "")
-					}
-					title="Speech To Text"
-					aria-label={`${isSpeechToText ? "Enable" : "Disable"} speech to text`}
+					size="sm"
+					title="Edit page (e)"
+					variant="light"
 				>
-					<i className="mic" />
-				</button>
-			)}
-			<button
-				className={`action-button ${!isEditable ? "unlock" : "lock"}`}
-				onClick={() => {
-					// Send latest editor state to commenting validation server
-					if (isEditable) {
-						sendEditorState(editor);
-					}
-					editor.setEditable(!editor.isEditable());
-				}}
-				title="Read-Only Mode"
-				aria-label={`${!isEditable ? "Unlock" : "Lock"} read-only mode`}
-			>
-				<i className={!isEditable ? "unlock" : "lock"} />
-			</button>
-			<button
-				className="action-button"
-				onClick={handleMarkdownToggle}
-				title="Convert From Markdown"
-				aria-label="Convert from markdown"
-			>
-				<i className="markdown" />
-			</button>
-			{isCollabActive && (
-				<button
-					className="action-button connect"
-					onClick={() => {
-						editor.dispatchCommand(TOGGLE_CONNECT_COMMAND, !connected);
-					}}
-					title={`${
-						connected ? "Disconnect" : "Connect"
-					} Collaborative Editing`}
-					aria-label={`${
-						connected ? "Disconnect from" : "Connect to"
-					} a collaborative editing server`}
+					{!isEditable ? (
+						<EditIcon size={22} strokeWidth={1} />
+					) : (
+						<SaveIcon size={22} strokeWidth={1} />
+					)}
+				</Button>
+				{/* //!<button
+					className="action-button"
+					onClick={handleMarkdownToggle}
+					title="Convert From Markdown"
+					aria-label="Convert from markdown"
 				>
-					<i className={connected ? "disconnect" : "connect"} />
-				</button>
-			)}
+					<i className="markdown" />
+				</button> */}
+				{isCollabActive && (
+					<button
+						className="action-button connect"
+						onClick={() => {
+							editor.dispatchCommand(TOGGLE_CONNECT_COMMAND, !connected);
+						}}
+						title={`${
+							connected ? "Disconnect" : "Connect"
+						} Collaborative Editing`}
+						aria-label={`${
+							connected ? "Disconnect from" : "Connect to"
+						} a collaborative editing server`}
+					>
+						<i className={connected ? "disconnect" : "connect"} />
+					</button>
+				)}
+			</div>
 		</div>
 	);
 }

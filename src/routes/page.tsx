@@ -22,7 +22,6 @@ import {
 	useUpdatePage,
 	useUpdatePageMeta,
 } from "../api";
-import Breadcrumbs from "../components/Breadcrumbs";
 
 import { Button, Chip } from "@nextui-org/react";
 import type { QueryClient } from "@tanstack/react-query";
@@ -82,7 +81,7 @@ export default function Page() {
 			if (page?.isOverview) {
 				return [
 					{
-						id: page.id.toString(),
+						id: "xyz",
 						path: `/page/${page.id}`,
 						title: page.wikispace?.name ?? page?.title ?? "",
 					},
@@ -144,14 +143,13 @@ export default function Page() {
 
 	const handleBackupPage = useCallback(async () => {
 		console.log("handleBackupPage");
-		const body = "use some lexical stuff here";
-		localStorage.setItem(
+		/* //! localStorage.setItem(
 			createLocalStorageKey(pageId),
 			JSON.stringify({
 				body,
 				title: pageTitleRef.current?.value ?? "",
 			}),
-		);
+		); */
 		console.log("isEditable", isEditable);
 		if (isEditable) {
 			//@ts-ignore
@@ -254,115 +252,34 @@ export default function Page() {
 
 	return (
 		<article
-			className="no-bg-scrollbar pb-4 w-screen lg:w-auto"
+			className="no-bg-scrollbar w-screen lg:w-auto"
 			id="scrollwrapper"
 			key={pageId}
 			style={{ height: "calc(100vh - 4rem)", overflowY: "auto" }}
 		>
-			<div
-				className={cx(
-					"mx-auto max-w-full",
-					width === "wide" ? "w-full" : "w-[44rem]",
-				)}
-			>
-				<div className="border-b border-divider flex h-11 items-center justify-between px-6 py-2">
-					<div className="flex gap-2 items-center">
-						<Breadcrumbs
-							breadcrumbs={[
-								...breadcrumbs,
-								{
-									title: pageFromLocalStorage?.title ?? page.title,
-									id: page.id.toString(),
-									path: `/page/${page.id}`,
-								},
-							]}
-						/>
-						{isEditable && (
-							<Chip color="success" variant="flat">
-								Edit Mode
-							</Chip>
-						)}
-					</div>
-					{isEditable ? (
-						<div className="flex gap-1">
-							<Button
-								aria-label="Revert page without saving"
-								isIconOnly
-								onPress={() => {
-									width === "standard"
-										? setWidth("wide")
-										: setWidth("standard");
-								}}
-								size="sm"
-								variant="light"
-							>
-								{width === "wide" ? (
-									<ViewportNarrowIcon size={22} strokeWidth={1} />
-								) : (
-									<ViewportWideIcon size={22} strokeWidth={1} />
-								)}
-							</Button>
-							<Button
-								aria-label="Revert page without saving"
-								isIconOnly
-								onPress={() => {
-									setIsEditable(false);
-									//! Use some lexical method here
-								}}
-								size="sm"
-								variant="light"
-							>
-								<EditOffIcon size={22} strokeWidth={1} />
-							</Button>
-							<Button
-								aria-label="Save page"
-								isIconOnly
-								onPress={handleSavePage}
-								size="sm"
-								title="Save Page (Ctrl+S)"
-								variant="light"
-							>
-								<SaveIcon size={22} strokeWidth={1} />
-							</Button>
-						</div>
-					) : (
-						<div>
-							<Button
-								aria-label="Edit page"
-								isIconOnly
-								onPress={handleEditPage}
-								size="sm"
-								title="Edit page (e)"
-								variant="light"
-							>
-								<EditIcon size={22} strokeWidth={1} />
-							</Button>
-						</div>
-					)}
-				</div>
-
-				<Playground
-					html={page.body}
-					handleSave={(
-						() => (html: string) =>
-							updatePage({
-								// biome-ignore lint/style/noNonNullAssertion: <explanation>
-								id: Number.parseInt(pageId!),
-								body: html,
-								title: pageTitleRef.current?.value ?? "",
-							})
-					)()}
-				/>
-				<div className="pl-6" id="page-footer">
-					<div className="text-default-500 text-sm">
-						Last updated on{" "}
-						{new Intl.DateTimeFormat("en-US", { dateStyle: "long" }).format(
-							new Date(page.modified),
-						)}
-					</div>
-				</div>
-				{/* //? Tags */}
-			</div>
+			<Playground
+				html={page.body}
+				page={page}
+				modified={page.modified}
+				breadcrumbs={[
+					...breadcrumbs,
+					{
+						title: pageFromLocalStorage?.title ?? page.title,
+						id: page.id.toString(),
+						path: `/page/${page.id}`,
+					},
+				]}
+				handleSave={(
+					() => (html: string) =>
+						updatePage({
+							// biome-ignore lint/style/noNonNullAssertion: <explanation>
+							id: Number.parseInt(pageId!),
+							body: html,
+							title: pageTitleRef.current?.value ?? "",
+						})
+				)()}
+				useWidth={[width, setWidth]}
+			/>
 		</article>
 	);
 }

@@ -29,12 +29,18 @@ import TypingPerfPlugin from "./plugins/TypingPerfPlugin";
 import PlaygroundEditorTheme from "./themes/PlaygroundEditorTheme";
 
 import "./index.css";
-import { SavingPlugin } from "../Editor/SavingPlugin";
+import { useState } from "react";
+import type { Page } from "../../api";
+import type { RouteItem } from "../Sidebar";
+import ActionsPlugin from "./plugins/ActionsPlugin";
 import { LoadingPlugin } from "./plugins/LoadingPlugin";
+import { SavingPlugin } from "./plugins/SavingPlugin";
 
 interface PlaygroundProps {
-	html: string;
 	handleSave: (html: string) => void;
+	breadcrumbs: RouteItem[];
+	page: Page;
+	useWidth: [string, (w: "standard" | "wide") => void];
 }
 
 console.warn(
@@ -121,10 +127,16 @@ function $prepopulatedRichText() {
 	}
 }
 
-function Playground({ html, handleSave }: PlaygroundProps): JSX.Element {
+function Playground({
+	page,
+	handleSave,
+	breadcrumbs,
+	useWidth,
+}: PlaygroundProps): JSX.Element {
 	const {
-		settings: { isCollab, emptyEditor, measureTypingPerf },
+		settings: { isCollab, measureTypingPerf, isRichText },
 	} = useSettings();
+	const useLinkEditMode = useState<boolean>(false);
 
 	const initialConfig = {
 		editorState: isCollab ? null : false ? undefined : $prepopulatedRichText,
@@ -138,11 +150,17 @@ function Playground({ html, handleSave }: PlaygroundProps): JSX.Element {
 
 	return (
 		<LexicalComposer initialConfig={initialConfig}>
+			<ActionsPlugin
+				breadcrumbs={breadcrumbs}
+				isRichText={isRichText}
+				useLinkEditMode={useLinkEditMode}
+				useWidth={useWidth}
+			/>
 			<SharedHistoryContext>
 				<TableContext>
 					<SharedAutocompleteContext>
 						<div className="editor-shell">
-							<Editor />
+							<Editor useLinkEditMode={useLinkEditMode} useWidth={useWidth} />
 						</div>
 						<Settings />
 						{isDevPlayground ? <DocsPlugin /> : null}
@@ -153,7 +171,7 @@ function Playground({ html, handleSave }: PlaygroundProps): JSX.Element {
 					</SharedAutocompleteContext>
 				</TableContext>
 			</SharedHistoryContext>
-			<LoadingPlugin html={html} />
+			<LoadingPlugin html={page.body} />
 			<SavingPlugin handleSave={handleSave} />
 		</LexicalComposer>
 	);

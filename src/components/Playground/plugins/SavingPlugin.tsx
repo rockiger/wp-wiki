@@ -3,7 +3,7 @@ import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext
 import { type LexicalCommand, createCommand } from "lexical";
 import { useEffect } from "react";
 
-const SAVE_COMMAND: LexicalCommand<string> = createCommand();
+export const SAVE_COMMAND: LexicalCommand<string> = createCommand();
 export function SavingPlugin({
 	handleSave,
 }: {
@@ -32,17 +32,5 @@ export function SavingPlugin({
 		);
 	}, [editor, handleSave]);
 
-	return (
-		<>
-			<div className="my-4">
-				<button
-					onClick={() => {
-						editor.dispatchCommand(SAVE_COMMAND, "");
-					}}
-				>
-					Save
-				</button>
-			</div>
-		</>
-	);
+	return null;
 }

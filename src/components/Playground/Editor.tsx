@@ -22,10 +22,11 @@ import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { TabIndentationPlugin } from "@lexical/react/LexicalTabIndentationPlugin";
 import { TablePlugin } from "@lexical/react/LexicalTablePlugin";
 import useLexicalEditable from "@lexical/react/useLexicalEditable";
-import * as React from "react";
+import type * as React from "react";
 import { useEffect, useState } from "react";
 import { CAN_USE_DOM } from "./shared/canUseDOM";
 
+import cx from "classix";
 import { createWebsocketProvider } from "./collaboration";
 import { useSettings } from "./context/SettingsContext";
 import { useSharedHistoryContext } from "./context/SharedHistoryContext";
@@ -64,7 +65,6 @@ import TabFocusPlugin from "./plugins/TabFocusPlugin";
 import TableCellActionMenuPlugin from "./plugins/TableActionMenuPlugin";
 import TableCellResizer from "./plugins/TableCellResizer";
 import TableOfContentsPlugin from "./plugins/TableOfContentsPlugin";
-import ToolbarPlugin from "./plugins/ToolbarPlugin";
 import TreeViewPlugin from "./plugins/TreeViewPlugin";
 import TwitterPlugin from "./plugins/TwitterPlugin";
 import YouTubePlugin from "./plugins/YouTubePlugin";
@@ -75,7 +75,13 @@ const skipCollaborationInit =
 	// @ts-expect-error
 	window.parent != null && window.parent.frames.right === window;
 
-export default function Editor(): JSX.Element {
+export default function Editor({
+	useLinkEditMode,
+	useWidth,
+}: {
+	useLinkEditMode: [boolean, React.Dispatch<React.SetStateAction<boolean>>];
+	useWidth: [string, (w: "standard" | "wide") => void];
+}): JSX.Element {
 	const { historyState } = useSharedHistoryContext();
 	const {
 		settings: {
@@ -103,7 +109,8 @@ export default function Editor(): JSX.Element {
 		useState<HTMLDivElement | null>(null);
 	const [isSmallWidthViewport, setIsSmallWidthViewport] =
 		useState<boolean>(false);
-	const [isLinkEditMode, setIsLinkEditMode] = useState<boolean>(false);
+	const [isLinkEditMode, setIsLinkEditMode] = useLinkEditMode;
+	const [width] = useWidth;
 
 	const onRef = (_floatingAnchorElem: HTMLDivElement) => {
 		if (_floatingAnchorElem !== null) {
@@ -130,11 +137,12 @@ export default function Editor(): JSX.Element {
 
 	return (
 		<>
-			{isRichText && <ToolbarPlugin setIsLinkEditMode={setIsLinkEditMode} />}
 			<div
-				className={`editor-container ${showTreeView ? "tree-view" : ""} ${
-					!isRichText ? "plain-text" : ""
-				}`}
+				className={cx(
+					"editor-container mx-auto max-w-full",
+					width === "wide" ? "w-full" : "w-[44rem]",
+					showTreeView ? "tree-view" : "plain-text",
+				)}
 			>
 				{isMaxLength && <MaxLengthPlugin maxLength={30} />}
 				<DragDropPaste />
@@ -240,7 +248,6 @@ export default function Editor(): JSX.Element {
 				{isAutocomplete && <AutocompletePlugin />}
 				<div>{showTableOfContents && <TableOfContentsPlugin />}</div>
 				{shouldUseLexicalContextMenu && <ContextMenuPlugin />}
-				<ActionsPlugin isRichText={isRichText} />
 			</div>
 			{showTreeView && <TreeViewPlugin />}
 		</>

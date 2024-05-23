@@ -857,7 +857,7 @@ export default function ToolbarPlugin({
 	};
 
 	return (
-		<div className="toolbar border-b border-divider">
+		<div className="toolbar">
 			<button
 				disabled={!canUndo || !isEditable}
 				onClick={() => {
@@ -882,192 +882,206 @@ export default function ToolbarPlugin({
 			>
 				<i className="format redo" />
 			</button>
-			<Divider />
-			{blockType in blockTypeToBlockName && activeEditor === editor && (
-				<>
-					<BlockFormatDropDown
-						disabled={!isEditable}
-						blockType={blockType}
-						rootType={rootType}
-						editor={editor}
-					/>
-					<Divider />
-				</>
-			)}
+			<div className="hidden sm:flex">
+				<Divider />
+				{blockType in blockTypeToBlockName && activeEditor === editor && (
+					<>
+						<BlockFormatDropDown
+							disabled={!isEditable}
+							blockType={blockType}
+							rootType={rootType}
+							editor={editor}
+						/>
+						<Divider />
+					</>
+				)}
+			</div>
+
 			{blockType === "code" ? (
-				<DropDown
-					disabled={!isEditable}
-					buttonClassName="toolbar-item code-language"
-					buttonLabel={getLanguageFriendlyName(codeLanguage)}
-					buttonAriaLabel="Select language"
-				>
-					{CODE_LANGUAGE_OPTIONS.map(([value, name]) => {
-						return (
-							<DropDownItem
-								className={`item ${dropDownActiveClass(
-									value === codeLanguage,
-								)}`}
-								onClick={() => onCodeLanguageSelect(value)}
-								key={value}
-							>
-								<span className="text">{name}</span>
-							</DropDownItem>
-						);
-					})}
-				</DropDown>
-			) : (
-				<>
-					<FontDropDown
-						disabled={!isEditable}
-						style={"font-family"}
-						value={fontFamily}
-						editor={editor}
-					/>
-					<Divider />
-					<FontSize
-						selectionFontSize={fontSize.slice(0, -2)}
-						editor={editor}
-						disabled={!isEditable}
-					/>
-					<Divider />
-					<button
-						disabled={!isEditable}
-						onClick={() => {
-							activeEditor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold");
-						}}
-						className={"toolbar-item spaced " + (isBold ? "active" : "")}
-						title={IS_APPLE ? "Bold (⌘B)" : "Bold (Ctrl+B)"}
-						type="button"
-						aria-label={`Format text as bold. Shortcut: ${
-							IS_APPLE ? "⌘B" : "Ctrl+B"
-						}`}
-					>
-						<i className="format bold" />
-					</button>
-					<button
-						disabled={!isEditable}
-						onClick={() => {
-							activeEditor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic");
-						}}
-						className={"toolbar-item spaced " + (isItalic ? "active" : "")}
-						title={IS_APPLE ? "Italic (⌘I)" : "Italic (Ctrl+I)"}
-						type="button"
-						aria-label={`Format text as italics. Shortcut: ${
-							IS_APPLE ? "⌘I" : "Ctrl+I"
-						}`}
-					>
-						<i className="format italic" />
-					</button>
-					<button
-						disabled={!isEditable}
-						onClick={() => {
-							activeEditor.dispatchCommand(FORMAT_TEXT_COMMAND, "underline");
-						}}
-						className={"toolbar-item spaced " + (isUnderline ? "active" : "")}
-						title={IS_APPLE ? "Underline (⌘U)" : "Underline (Ctrl+U)"}
-						type="button"
-						aria-label={`Format text to underlined. Shortcut: ${
-							IS_APPLE ? "⌘U" : "Ctrl+U"
-						}`}
-					>
-						<i className="format underline" />
-					</button>
-					<button
-						disabled={!isEditable}
-						onClick={() => {
-							activeEditor.dispatchCommand(FORMAT_TEXT_COMMAND, "code");
-						}}
-						className={"toolbar-item spaced " + (isCode ? "active" : "")}
-						title="Insert code block"
-						type="button"
-						aria-label="Insert code block"
-					>
-						<i className="format code" />
-					</button>
-					<button
-						disabled={!isEditable}
-						onClick={insertLink}
-						className={"toolbar-item spaced " + (isLink ? "active" : "")}
-						aria-label="Insert link"
-						title="Insert link"
-						type="button"
-					>
-						<i className="format link" />
-					</button>
-					<DropdownColorPicker
-						disabled={!isEditable}
-						buttonClassName="toolbar-item color-picker"
-						buttonAriaLabel="Formatting text color"
-						buttonIconClassName="icon font-color"
-						color={fontColor}
-						onChange={onFontColorSelect}
-						title="text color"
-					/>
-					<DropdownColorPicker
-						disabled={!isEditable}
-						buttonClassName="toolbar-item color-picker"
-						buttonAriaLabel="Formatting background color"
-						buttonIconClassName="icon bg-color"
-						color={bgColor}
-						onChange={onBgColorSelect}
-						title="bg color"
-					/>
+				<div className="hidden sm:flex">
 					<DropDown
 						disabled={!isEditable}
-						buttonClassName="toolbar-item spaced"
-						buttonLabel=""
-						buttonAriaLabel="Formatting options for additional text styles"
-						buttonIconClassName="icon dropdown-more"
+						buttonClassName="toolbar-item code-language"
+						buttonLabel={getLanguageFriendlyName(codeLanguage)}
+						buttonAriaLabel="Select language"
 					>
-						<DropDownItem
-							onClick={() => {
-								activeEditor.dispatchCommand(
-									FORMAT_TEXT_COMMAND,
-									"strikethrough",
-								);
-							}}
-							className={"item " + dropDownActiveClass(isStrikethrough)}
-							title="Strikethrough"
-							aria-label="Format text with a strikethrough"
-						>
-							<i className="icon strikethrough" />
-							<span className="text">Strikethrough</span>
-						</DropDownItem>
-						<DropDownItem
-							onClick={() => {
-								activeEditor.dispatchCommand(FORMAT_TEXT_COMMAND, "subscript");
-							}}
-							className={"item " + dropDownActiveClass(isSubscript)}
-							title="Subscript"
-							aria-label="Format text with a subscript"
-						>
-							<i className="icon subscript" />
-							<span className="text">Subscript</span>
-						</DropDownItem>
-						<DropDownItem
-							onClick={() => {
-								activeEditor.dispatchCommand(
-									FORMAT_TEXT_COMMAND,
-									"superscript",
-								);
-							}}
-							className={"item " + dropDownActiveClass(isSuperscript)}
-							title="Superscript"
-							aria-label="Format text with a superscript"
-						>
-							<i className="icon superscript" />
-							<span className="text">Superscript</span>
-						</DropDownItem>
-						<DropDownItem
-							onClick={clearFormatting}
-							className="item"
-							title="Clear text formatting"
-							aria-label="Clear all text formatting"
-						>
-							<i className="icon clear" />
-							<span className="text">Clear Formatting</span>
-						</DropDownItem>
+						{CODE_LANGUAGE_OPTIONS.map(([value, name]) => {
+							return (
+								<DropDownItem
+									className={`item ${dropDownActiveClass(
+										value === codeLanguage,
+									)}`}
+									onClick={() => onCodeLanguageSelect(value)}
+									key={value}
+								>
+									<span className="text">{name}</span>
+								</DropDownItem>
+							);
+						})}
 					</DropDown>
+				</div>
+			) : (
+				<>
+					<div className="hidden sm:flex">
+						<FontDropDown
+							disabled={!isEditable}
+							style={"font-family"}
+							value={fontFamily}
+							editor={editor}
+						/>
+						<Divider />
+						<FontSize
+							selectionFontSize={fontSize.slice(0, -2)}
+							editor={editor}
+							disabled={!isEditable}
+						/>
+					</div>
+					<div className="hidden xl:flex">
+						<Divider />
+						<button
+							disabled={!isEditable}
+							onClick={() => {
+								activeEditor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold");
+							}}
+							className={"toolbar-item spaced " + (isBold ? "active" : "")}
+							title={IS_APPLE ? "Bold (⌘B)" : "Bold (Ctrl+B)"}
+							type="button"
+							aria-label={`Format text as bold. Shortcut: ${
+								IS_APPLE ? "⌘B" : "Ctrl+B"
+							}`}
+						>
+							<i className="format bold" />
+						</button>
+						<button
+							disabled={!isEditable}
+							onClick={() => {
+								activeEditor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic");
+							}}
+							className={"toolbar-item spaced " + (isItalic ? "active" : "")}
+							title={IS_APPLE ? "Italic (⌘I)" : "Italic (Ctrl+I)"}
+							type="button"
+							aria-label={`Format text as italics. Shortcut: ${
+								IS_APPLE ? "⌘I" : "Ctrl+I"
+							}`}
+						>
+							<i className="format italic" />
+						</button>
+						<button
+							disabled={!isEditable}
+							onClick={() => {
+								activeEditor.dispatchCommand(FORMAT_TEXT_COMMAND, "underline");
+							}}
+							className={"toolbar-item spaced " + (isUnderline ? "active" : "")}
+							title={IS_APPLE ? "Underline (⌘U)" : "Underline (Ctrl+U)"}
+							type="button"
+							aria-label={`Format text to underlined. Shortcut: ${
+								IS_APPLE ? "⌘U" : "Ctrl+U"
+							}`}
+						>
+							<i className="format underline" />
+						</button>
+						<button
+							disabled={!isEditable}
+							onClick={() => {
+								activeEditor.dispatchCommand(FORMAT_TEXT_COMMAND, "code");
+							}}
+							className={"toolbar-item spaced " + (isCode ? "active" : "")}
+							title="Insert code block"
+							type="button"
+							aria-label="Insert code block"
+						>
+							<i className="format code" />
+						</button>
+						<button
+							disabled={!isEditable}
+							onClick={insertLink}
+							className={"toolbar-item spaced " + (isLink ? "active" : "")}
+							aria-label="Insert link"
+							title="Insert link"
+							type="button"
+						>
+							<i className="format link" />
+						</button>
+					</div>
+					<div className="hidden lg:flex">
+						<DropdownColorPicker
+							disabled={!isEditable}
+							buttonClassName="toolbar-item color-picker"
+							buttonAriaLabel="Formatting text color"
+							buttonIconClassName="icon font-color"
+							color={fontColor}
+							onChange={onFontColorSelect}
+							title="text color"
+						/>
+						<DropdownColorPicker
+							disabled={!isEditable}
+							buttonClassName="toolbar-item color-picker"
+							buttonAriaLabel="Formatting background color"
+							buttonIconClassName="icon bg-color"
+							color={bgColor}
+							onChange={onBgColorSelect}
+							title="bg color"
+						/>
+						<DropDown
+							disabled={!isEditable}
+							buttonClassName="toolbar-item spaced"
+							buttonLabel=""
+							buttonAriaLabel="Formatting options for additional text styles"
+							buttonIconClassName="icon dropdown-more"
+						>
+							<DropDownItem
+								onClick={() => {
+									activeEditor.dispatchCommand(
+										FORMAT_TEXT_COMMAND,
+										"strikethrough",
+									);
+								}}
+								className={"item " + dropDownActiveClass(isStrikethrough)}
+								title="Strikethrough"
+								aria-label="Format text with a strikethrough"
+							>
+								<i className="icon strikethrough" />
+								<span className="text">Strikethrough</span>
+							</DropDownItem>
+							<DropDownItem
+								onClick={() => {
+									activeEditor.dispatchCommand(
+										FORMAT_TEXT_COMMAND,
+										"subscript",
+									);
+								}}
+								className={"item " + dropDownActiveClass(isSubscript)}
+								title="Subscript"
+								aria-label="Format text with a subscript"
+							>
+								<i className="icon subscript" />
+								<span className="text">Subscript</span>
+							</DropDownItem>
+							<DropDownItem
+								onClick={() => {
+									activeEditor.dispatchCommand(
+										FORMAT_TEXT_COMMAND,
+										"superscript",
+									);
+								}}
+								className={"item " + dropDownActiveClass(isSuperscript)}
+								title="Superscript"
+								aria-label="Format text with a superscript"
+							>
+								<i className="icon superscript" />
+								<span className="text">Superscript</span>
+							</DropDownItem>
+							<DropDownItem
+								onClick={clearFormatting}
+								className="item"
+								title="Clear text formatting"
+								aria-label="Clear all text formatting"
+							>
+								<i className="icon clear" />
+								<span className="text">Clear Formatting</span>
+							</DropDownItem>
+						</DropDown>
+					</div>
 					<Divider />
 					<DropDown
 						disabled={!isEditable}
