@@ -12,7 +12,7 @@
   display: block;
   position: relative;
   outline: 0;
-  padding: 8px 28px 40px;
+  padding: 40px 28px;
   min-height: 150px;
   height: calc(100vh - 64px - 44px);
 }

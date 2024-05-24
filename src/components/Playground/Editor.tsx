@@ -139,8 +139,7 @@ export default function Editor({
 		<>
 			<div
 				className={cx(
-					"editor-container mx-auto max-w-full",
-					width === "wide" ? "w-full" : "w-[44rem]",
+					"editor-container",
 					showTreeView ? "tree-view" : "plain-text",
 				)}
 			>
@@ -175,7 +174,15 @@ export default function Editor({
 						<RichTextPlugin
 							contentEditable={
 								<div className="editor-scroller">
-									<div className="editor" ref={onRef}>
+									<div
+										className={cx(
+											"editor",
+											width === "wide"
+												? "w-full"
+												: "max-w-[44rem] w-[44rem] mx-auto",
+										)}
+										ref={onRef}
+									>
 										<ContentEditable />
 									</div>
 								</div>

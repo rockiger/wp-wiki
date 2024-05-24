@@ -1,3 +1,4 @@
+//@ts-nocheck
 /**
  * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
@@ -6,11 +7,11 @@
  *
  */
 
+import * as http from 'http';
+import * as url from 'url';
 import {createHeadlessEditor} from '@lexical/headless';
 import {$isMarkNode, $unwrapMarkNode} from '@lexical/mark';
-import * as http from 'http';
-import {$getRoot, $isElementNode, LexicalNode} from 'lexical';
-import * as url from 'url';
+import {$getRoot, $isElementNode, type LexicalNode} from 'lexical';
 
 import PlaygroundNodes from '../nodes/PlaygroundNodes';
 

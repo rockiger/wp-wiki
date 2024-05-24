@@ -1,9 +1,9 @@
-import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
 import eslint from 'vite-plugin-eslint'
 
 function renderChunks(deps: Record<string, string>) {
-  let chunks = {}
+  const chunks = {}
   Object.keys(deps).forEach((key) => {
     if (
       [
@@ -42,36 +42,6 @@ export default defineConfig(({ command }) => {
                 '@radix-ui/react-select',
                 '@radix-ui/react-toast',
               ],
-              '@tiptap': [
-                //'@tiptap/extension-highlight',
-                //'@tiptap/extension-subscript',
-                //'@tiptap/extension-superscript',
-                //'@tiptap/extension-task-item',
-                //'@tiptap/extension-task-list',
-                //'@tiptap/extension-text-align',
-                '@tiptap/core',
-                '@tiptap/extension-bold',
-                '@tiptap/extension-code',
-                '@tiptap/extension-collaboration',
-                '@tiptap/extension-collaboration-cursor',
-                '@tiptap/extension-dropcursor',
-                '@tiptap/extension-gapcursor',
-                '@tiptap/extension-hard-break',
-                '@tiptap/extension-history',
-                '@tiptap/extension-horizontal-rule',
-                '@tiptap/extension-italic',
-                '@tiptap/extension-link',
-                '@tiptap/extension-paragraph',
-                '@tiptap/react',
-                '@tiptap/extension-strike',
-                '@tiptap/extension-table-cell',
-                '@tiptap/extension-table-header',
-                '@tiptap/extension-table-row',
-                '@tiptap/extension-text',
-                '@tiptap/extension-underline',
-                //'@tiptap/pm',
-              ],
-              '@blocknote': ['@blocknote/core', '@blocknote/react'],
               '@next-ui': ['@nextui-org/react'],
               // 'body-scroll-lock': ['body-scroll-lock'],
               // classix: ['classix'],

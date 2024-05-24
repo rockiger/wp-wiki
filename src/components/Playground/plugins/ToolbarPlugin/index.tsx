@@ -673,6 +673,7 @@ export default function ToolbarPlugin({
 		}
 		if ($isRangeSelection(selection) || $isTableSelection(selection)) {
 			setFontSize(
+				// @ts-ignore
 				$getSelectionStyleValueForProperty(selection, "font-size", "15px"),
 			);
 		}

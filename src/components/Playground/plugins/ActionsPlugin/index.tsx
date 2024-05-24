@@ -222,7 +222,7 @@ export default function ActionsPlugin({
 					</div>
 				)}
 				<Button
-					aria-label={!isEditable ? "Stop editing" : "Edit page"}
+					aria-label={isEditable ? "Stop editing" : "Edit page"}
 					isIconOnly
 					onPress={() => {
 						// Send latest editor state to commenting validation server
@@ -236,10 +236,10 @@ export default function ActionsPlugin({
 					title="Edit page (e)"
 					variant="light"
 				>
-					{!isEditable ? (
-						<EditIcon size={22} strokeWidth={1} />
-					) : (
+					{isEditable ? (
 						<SaveIcon size={22} strokeWidth={1} />
+					) : (
+						<EditIcon size={22} strokeWidth={1} />
 					)}
 				</Button>
 				{/* //!<button

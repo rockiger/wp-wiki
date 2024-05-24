@@ -25,8 +25,7 @@ import {
 
 import { Button, Chip } from "@nextui-org/react";
 import type { QueryClient } from "@tanstack/react-query";
-import { Editor } from "../components/Editor";
-import Playground from "../components/Playground/App";
+import Playground from "../components/Playground";
 import type { RouteItem } from "../components/Sidebar";
 
 export const loader =
@@ -258,9 +257,7 @@ export default function Page() {
 			style={{ height: "calc(100vh - 4rem)", overflowY: "auto" }}
 		>
 			<Playground
-				html={page.body}
 				page={page}
-				modified={page.modified}
 				breadcrumbs={[
 					...breadcrumbs,
 					{
@@ -275,7 +272,6 @@ export default function Page() {
 							// biome-ignore lint/style/noNonNullAssertion: <explanation>
 							id: Number.parseInt(pageId!),
 							body: html,
-							title: pageTitleRef.current?.value ?? "",
 						})
 				)()}
 				useWidth={[width, setWidth]}
