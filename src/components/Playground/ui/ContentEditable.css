@@ -8,13 +8,16 @@
  */
 .ContentEditable__root {
   border: 0;
-  font-size: 15px;
+  font-size: 1rem;
   display: block;
   position: relative;
   outline: 0;
   padding: 40px 28px;
   min-height: 150px;
   height: calc(100vh - 64px - 44px);
+}
+.ContentEditable__root:focus-visible {
+  outline: none;
 }
 @media (max-width: 1025px) {
   .ContentEditable__root {

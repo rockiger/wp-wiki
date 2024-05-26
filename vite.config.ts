@@ -28,6 +28,10 @@ export default defineConfig(({ command }) => {
   if (command === 'build') {
     return {
       base: '/wp-content/plugins/fulcrum/apps/wp-wiki/dist/',
+
+    define: {
+      'process.env.IS_PREACT': process.env.IS_PREACT,
+    },
       plugins: [react()],
       build: {
         sourcemap: false,
@@ -50,13 +54,16 @@ export default defineConfig(({ command }) => {
         },
       },
     }
-  } else {
+  }
     return {
       plugins: [react(), eslint()],
+
+    define: {
+      'process.env.IS_PREACT': process.env.IS_PREACT,
+    },
       test: {
         globals: true,
         environment: 'jsdom',
       },
     }
-  }
 })

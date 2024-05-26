@@ -240,12 +240,12 @@ function getBaseOptions(editor: LexicalEditor, showModal: ShowModal) {
 			keywords: ["page break", "divider"],
 			onSelect: () => editor.dispatchCommand(INSERT_PAGE_BREAK, undefined),
 		}),
-		/* //! new ComponentPickerOption("Excalidraw", {
+		new ComponentPickerOption("Excalidraw", {
 			icon: <i className="icon diagram-2" />,
 			keywords: ["excalidraw", "diagram", "drawing"],
 			onSelect: () =>
 				editor.dispatchCommand(INSERT_EXCALIDRAW_COMMAND, undefined),
-		}), */
+		}),
 		new ComponentPickerOption("Poll", {
 			icon: <i className="icon poll" />,
 			keywords: ["poll", "vote"],

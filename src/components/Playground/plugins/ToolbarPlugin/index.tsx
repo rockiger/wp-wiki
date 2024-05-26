@@ -546,7 +546,7 @@ export default function ToolbarPlugin({
 	const [selectedElementKey, setSelectedElementKey] = useState<NodeKey | null>(
 		null,
 	);
-	const [fontSize, setFontSize] = useState<string>("15px");
+	const [fontSize, setFontSize] = useState<string>("16px");
 	const [fontColor, setFontColor] = useState<string>("#000");
 	const [bgColor, setBgColor] = useState<string>("#fff");
 	const [fontFamily, setFontFamily] = useState<string>("Arial");
@@ -674,7 +674,7 @@ export default function ToolbarPlugin({
 		if ($isRangeSelection(selection) || $isTableSelection(selection)) {
 			setFontSize(
 				// @ts-ignore
-				$getSelectionStyleValueForProperty(selection, "font-size", "15px"),
+				$getSelectionStyleValueForProperty(selection, "font-size", "16px"),
 			);
 		}
 	}, [activeEditor]);
@@ -1140,7 +1140,7 @@ export default function ToolbarPlugin({
 							<i className="icon image" />
 							<span className="text">Inline Image</span>
 						</DropDownItem>
-						{/*<DropDownItem
+						<DropDownItem
 							onClick={() => {
 								activeEditor.dispatchCommand(
 									INSERT_EXCALIDRAW_COMMAND,
@@ -1151,7 +1151,7 @@ export default function ToolbarPlugin({
 						>
 							<i className="icon diagram-2" />
 							<span className="text">Excalidraw</span>
-						</DropDownItem>*/}
+						</DropDownItem>
 						<DropDownItem
 							onClick={() => {
 								showModal("Insert Table", (onClose) => (

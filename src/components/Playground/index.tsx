@@ -14,16 +14,11 @@ import { $createParagraphNode, $createTextNode, $getRoot } from "lexical";
 import * as React from "react";
 
 import Editor from "./Editor";
-import Settings from "./Settings";
-import { isDevPlayground } from "./appSettings";
 import { SettingsContext, useSettings } from "./context/SettingsContext";
 import { SharedAutocompleteContext } from "./context/SharedAutocompleteContext";
 import { SharedHistoryContext } from "./context/SharedHistoryContext";
 import PlaygroundNodes from "./nodes/PlaygroundNodes";
-import DocsPlugin from "./plugins/DocsPlugin";
-import PasteLogPlugin from "./plugins/PasteLogPlugin";
 import { TableContext } from "./plugins/TablePlugin";
-import TestRecorderPlugin from "./plugins/TestRecorderPlugin";
 import TypingPerfPlugin from "./plugins/TypingPerfPlugin";
 import PlaygroundEditorTheme from "./themes/PlaygroundEditorTheme";
 
@@ -56,7 +51,7 @@ function $prepopulatedRichText() {
 		quote.append(
 			$createTextNode(
 				`In case you were wondering what the black box at the bottom is – it's the debug view, showing the current state of the editor. ` +
-					`You can disable it by pressing on the settings control in the bottom-left of your screen and toggling the debug view setting.`,
+					"You can disable it by pressing on the settings control in the bottom-left of your screen and toggling the debug view setting.",
 			),
 		);
 		root.append(quote);
@@ -162,11 +157,6 @@ function Playground({
 						<div className="editor-shell">
 							<Editor useLinkEditMode={useLinkEditMode} useWidth={useWidth} />
 						</div>
-						<Settings />
-						{isDevPlayground ? <DocsPlugin /> : null}
-						{isDevPlayground ? <PasteLogPlugin /> : null}
-						{isDevPlayground ? <TestRecorderPlugin /> : null}
-
 						{measureTypingPerf ? <TypingPerfPlugin /> : null}
 					</SharedAutocompleteContext>
 				</TableContext>
