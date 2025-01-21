@@ -1,18 +1,18 @@
-import cx from "classix";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useHotkeys } from "react-hotkeys-hook";
+import cx from "classix"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useHotkeys } from "react-hotkeys-hook"
 import {
 	TbEdit as EditIcon,
 	TbEditOff as EditOffIcon,
 	TbDeviceFloppy as SaveIcon,
 	TbViewportNarrow as ViewportNarrowIcon,
 	TbViewportWide as ViewportWideIcon,
-} from "react-icons/tb";
+} from "react-icons/tb"
 import {
 	type LoaderFunctionArgs,
 	useParams,
 	useSearchParams,
-} from "react-router-dom";
+} from "react-router-dom"
 import {
 	type Page as PageType,
 	pageQuery,
@@ -21,62 +21,63 @@ import {
 	useFetchPages,
 	useUpdatePage,
 	useUpdatePageMeta,
-} from "../api";
+} from "../api"
 
-import { Button, Chip } from "@nextui-org/react";
-import type { QueryClient } from "@tanstack/react-query";
-import Playground from "../components/Playground";
-import type { RouteItem } from "../components/Sidebar";
+import { Button, Chip } from "@nextui-org/react"
+import type { QueryClient } from "@tanstack/react-query"
+import Playground from "../components/Playground"
+import type { RouteItem } from "../components/Sidebar"
 
 export const loader =
 	(queryClient: QueryClient) =>
-	async ({ params }: LoaderFunctionArgs) => {
-		const query = pageQuery(params?.pageId ?? "");
+		async ({ params }: LoaderFunctionArgs) => {
+			const query = pageQuery(params?.pageId ?? "")
 
-		return (
-			queryClient.getQueryData(query.queryKey) ??
-			(await queryClient.fetchQuery(query))
-		);
-	};
+			return (
+				queryClient.getQueryData(query.queryKey) ??
+				(await queryClient.fetchQuery(query))
+			)
+		}
 
-const HOUR_IN_MILLISCONDS = 1000 * 60 * 60;
+const HOUR_IN_MILLISCONDS = 1000 * 60 * 60
 export default function Page() {
-	const { pageId } = useParams();
-	const pageFromLocalStorage = getPageFromLocalStorage(pageId);
-	const { data } = useFetchPage(pageId ?? "");
-	const page = data as PageType;
-	const [searchParams, setSearchParams] = useSearchParams();
-	const [isEditable, setIsEditable] = useState(false);
-	const pageTitleRef = useRef<HTMLTextAreaElement>(null);
-	const pageReloadRef = useRef<Date>(new Date());
+	const { pageId } = useParams()
+	const pageFromLocalStorage = getPageFromLocalStorage(pageId)
+	const { data } = useFetchPage(pageId ?? "")
+	console.log("data", data)
+	const page = data as PageType
+	const [searchParams, setSearchParams] = useSearchParams()
+	const [isEditable, setIsEditable] = useState(false)
+	const pageTitleRef = useRef<HTMLTextAreaElement>(null)
+	const pageReloadRef = useRef<Date>(new Date())
 	const { updatePage } = useUpdatePage({
 		//! update pages after saving
 		onError: (error) => console.error(`Error while saving:`, error),
 		onSuccess: (data, variables, context) => {
 			if (data) {
-				console.log("Successfully saved", data, variables, context);
+				console.log("Successfully saved", data, variables, context)
 			}
 		},
-	});
+	})
 	const { updatePageMeta } = useUpdatePageMeta({
 		onError: (error) =>
 			console.error(`Error while saving page meta ${error.message}`),
-	});
+	})
 
-	const [width, _setWidth] = useState(page?.width ?? "standard");
+	const [width, _setWidth] = useState(page?.width ?? "standard")
 	const setWidth = (width: "wide" | "standard") => {
-		_setWidth(width);
+		_setWidth(width)
 		//@ts-ignore
-		updatePageMeta({ id: page?.id ?? 0, width: width });
-	};
+		updatePageMeta({ id: page?.id ?? 0, width: width })
+	}
 
 	/**
 	 * Compute breadcrumbs
 	 */
-	const { data: pages } = useFetchPages();
+	const { data: pages } = useFetchPages()
 	const breadcrumbs: RouteItem[] = useMemo(() => {
 		function createBreadcrumbs(pageId: number): RouteItem[] {
-			const page = pages?.find((p) => p?.id === pageId);
+			const page = pages?.find((p) => p?.id === pageId)
 			if (page?.isOverview) {
 				return [
 					{
@@ -84,7 +85,7 @@ export default function Page() {
 						path: `/page/${page.id}`,
 						title: page.wikispace?.name ?? page?.title ?? "",
 					},
-				];
+				]
 			}
 			if (!page?.parentId) {
 				return [
@@ -93,7 +94,7 @@ export default function Page() {
 						path: `/page/${page?.id}`,
 						title: page?.title ?? "",
 					},
-				];
+				]
 			}
 			if (page?.parentId) {
 				return [
@@ -103,45 +104,45 @@ export default function Page() {
 						path: `/page/${page?.id}`,
 						title: page?.title ?? "",
 					},
-				];
+				]
 			}
-			return [];
+			return []
 		}
 
 		// Show the space name
 		if (page?.isOverview && pages) {
-			return createBreadcrumbs(page?.id);
+			return createBreadcrumbs(page?.id)
 		}
 		// Show the title
 		if (page?.parentId && pages) {
-			return createBreadcrumbs(page.parentId);
+			return createBreadcrumbs(page.parentId)
 		}
-		return [];
-	}, [page, pages]);
+		return []
+	}, [page, pages])
 
 	const handleEditPageTitle = useCallback(
 		(_: React.ChangeEvent<HTMLTextAreaElement>) => {
 			if (pageTitleRef.current) {
 				// We need to reset the height momentarily to get the correct scrollHeight for the textarea
-				pageTitleRef.current.style["height"] = "0px";
-				const scrollHeight = pageTitleRef.current.scrollHeight;
+				pageTitleRef.current.style["height"] = "0px"
+				const scrollHeight = pageTitleRef.current.scrollHeight
 
 				// We then set the height directly, outside of the render loop
 				// Trying to set this with state or a ref will product an incorrect value.
-				pageTitleRef.current.style.height = scrollHeight + "px";
+				pageTitleRef.current.style.height = scrollHeight + "px"
 			}
 		},
 		[pageTitleRef],
-	);
+	)
 
 	const handleEditPage = useCallback(() => {
-		setIsEditable(true);
+		setIsEditable(true)
 		//! use some lexical stuff here
 		//! editor._tiptapEditor.commands.scrollIntoView()
-	}, [setIsEditable]);
+	}, [setIsEditable])
 
 	const handleBackupPage = useCallback(async () => {
-		console.log("handleBackupPage");
+		console.log("handleBackupPage")
 		/* //! localStorage.setItem(
 			createLocalStorageKey(pageId),
 			JSON.stringify({
@@ -149,26 +150,26 @@ export default function Page() {
 				title: pageTitleRef.current?.value ?? "",
 			}),
 		); */
-		console.log("isEditable", isEditable);
+		console.log("isEditable", isEditable)
 		if (isEditable) {
 			//@ts-ignore
-			setSearchParams("edit", null);
+			setSearchParams("edit", null)
 		}
 		// reload page to get new nonce
 		// window.location.reload()
-	}, [pageId, isEditable, setSearchParams]);
+	}, [pageId, isEditable, setSearchParams])
 
 	const handleSavePage = useCallback(async () => {
-		setIsEditable(false);
+		setIsEditable(false)
 		//! editor.isEditable = false
-		const body = "//! use some lexical stuff here";
+		const body = "//! use some lexical stuff here"
 		//@ts-ignore
 		updatePage({
 			id: Number.parseInt(pageId!),
 			body,
 			title: pageTitleRef.current?.value ?? "",
-		});
-	}, [pageId, updatePage]);
+		})
+	}, [pageId, updatePage])
 
 	/**
 	 * Define HotKeys for page
@@ -176,38 +177,38 @@ export default function Page() {
 	useHotkeys(
 		"e",
 		(ev) => {
-			ev.stopPropagation();
-			ev.preventDefault();
-			handleEditPage();
+			ev.stopPropagation()
+			ev.preventDefault()
+			handleEditPage()
 		},
 		[handleEditPage, isEditable],
-	);
+	)
 	useHotkeys(
 		`ctrl+s`,
 		(ev) => {
 			if (isEditable) {
-				ev.stopPropagation();
-				handleSavePage();
+				ev.stopPropagation()
+				handleSavePage()
 			}
 		},
 		{ enableOnContentEditable: true, preventDefault: true },
 		[handleSavePage, isEditable],
-	);
+	)
 
 	/**
 	 * Set the initial editor state based on the URL
 	 */
 	useEffect(() => {
-		const hasEditParam = searchParams.has("edit");
+		const hasEditParam = searchParams.has("edit")
 		if (hasEditParam && !isEditable) {
 			const fn = () => {
-				handleEditPage();
-				searchParams.delete("edit");
-				setSearchParams(searchParams);
-			};
-			setTimeout(fn, 10);
+				handleEditPage()
+				searchParams.delete("edit")
+				setSearchParams(searchParams)
+			}
+			setTimeout(fn, 10)
 		}
-	}, [handleEditPage, isEditable, searchParams, setSearchParams]);
+	}, [handleEditPage, isEditable, searchParams, setSearchParams])
 
 	/**
 	 * Set the initial editor state based on the local storage and delete the local storage if present
@@ -215,39 +216,39 @@ export default function Page() {
 	useEffect(() => {
 		const pageFromLocalStorage = JSON.parse(
 			localStorage.getItem(`[page, ${pageId}]`) ?? "null",
-		);
+		)
 		if (pageFromLocalStorage) {
-			localStorage.removeItem(`[page, ${pageId}]`);
+			localStorage.removeItem(`[page, ${pageId}]`)
 		}
-	}, [handleEditPage, isEditable, pageId]);
+	}, [handleEditPage, isEditable, pageId])
 
 	/**
 	 * Set the automatic page reload, because the WordPress nonce is only valid for 12 - 24 hours.
 	 */
 	useEffect(() => {
-		const initialLoadDate = new Date();
+		const initialLoadDate = new Date()
 		const checkAge = () => {
 			if (pageReloadRef.current) {
-				const currentDate = new Date();
+				const currentDate = new Date()
 				const diffInMilliseconds =
-					currentDate.getTime() - pageReloadRef.current.getTime();
-				const diffInHours = diffInMilliseconds / HOUR_IN_MILLISCONDS;
+					currentDate.getTime() - pageReloadRef.current.getTime()
+				const diffInHours = diffInMilliseconds / HOUR_IN_MILLISCONDS
 				// Reload the page every 12 hours because the WordPress nonce is only guaranteed to be valid for 12 hours
 				if (diffInHours > 12) {
 					// save page to localstorage and reload storage
-					handleBackupPage();
+					handleBackupPage()
 				}
 			}
-		};
-		pageReloadRef.current = initialLoadDate;
-		const intervalId = setInterval(checkAge, HOUR_IN_MILLISCONDS);
-		window.addEventListener("focus", checkAge);
+		}
+		pageReloadRef.current = initialLoadDate
+		const intervalId = setInterval(checkAge, HOUR_IN_MILLISCONDS)
+		window.addEventListener("focus", checkAge)
 
 		return () => {
-			clearInterval(intervalId);
-			window.removeEventListener("focus", checkAge);
-		};
-	}, [page, handleBackupPage]);
+			clearInterval(intervalId)
+			window.removeEventListener("focus", checkAge)
+		}
+	}, [page, handleBackupPage])
 
 	return (
 		<article
@@ -268,6 +269,7 @@ export default function Page() {
 				]}
 				handleSave={(
 					() => (html: string) =>
+						//@ts-ignore
 						updatePage({
 							// biome-ignore lint/style/noNonNullAssertion: <explanation>
 							id: Number.parseInt(pageId!),
@@ -277,14 +279,14 @@ export default function Page() {
 				useWidth={[width, setWidth]}
 			/>
 		</article>
-	);
+	)
 }
 function createLocalStorageKey(pageId: string | undefined): string {
-	return `['page', ${pageId}]`;
+	return `['page', ${pageId}]`
 }
 
 function getPageFromLocalStorage(pageId: string | undefined) {
 	return JSON.parse(
 		localStorage.getItem(createLocalStorageKey(pageId)) ?? "null",
-	);
+	)
 }

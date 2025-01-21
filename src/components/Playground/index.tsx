@@ -6,56 +6,56 @@
  *
  */
 
-import { $createLinkNode } from "@lexical/link";
-import { $createListItemNode, $createListNode } from "@lexical/list";
-import { LexicalComposer } from "@lexical/react/LexicalComposer";
-import { $createHeadingNode, $createQuoteNode } from "@lexical/rich-text";
-import { $createParagraphNode, $createTextNode, $getRoot } from "lexical";
-import * as React from "react";
+import { $createLinkNode } from "@lexical/link"
+import { $createListItemNode, $createListNode } from "@lexical/list"
+import { LexicalComposer } from "@lexical/react/LexicalComposer"
+import { $createHeadingNode, $createQuoteNode } from "@lexical/rich-text"
+import { $createParagraphNode, $createTextNode, $getRoot } from "lexical"
+import * as React from "react"
 
-import Editor from "./Editor";
-import { SettingsContext, useSettings } from "./context/SettingsContext";
-import { SharedAutocompleteContext } from "./context/SharedAutocompleteContext";
-import { SharedHistoryContext } from "./context/SharedHistoryContext";
-import PlaygroundNodes from "./nodes/PlaygroundNodes";
-import { TableContext } from "./plugins/TablePlugin";
-import TypingPerfPlugin from "./plugins/TypingPerfPlugin";
-import PlaygroundEditorTheme from "./themes/PlaygroundEditorTheme";
+import Editor from "./Editor"
+import { SettingsContext, useSettings } from "./context/SettingsContext"
+import { SharedAutocompleteContext } from "./context/SharedAutocompleteContext"
+import { SharedHistoryContext } from "./context/SharedHistoryContext"
+import PlaygroundNodes from "./nodes/PlaygroundNodes"
+import { TableContext } from "./plugins/TablePlugin"
+import TypingPerfPlugin from "./plugins/TypingPerfPlugin"
+import PlaygroundEditorTheme from "./themes/PlaygroundEditorTheme"
 
-import "./index.css";
-import { useState } from "react";
-import type { Page } from "../../api";
-import type { RouteItem } from "../Sidebar";
-import ActionsPlugin from "./plugins/ActionsPlugin";
-import { LoadingPlugin } from "./plugins/LoadingPlugin";
-import { SavingPlugin } from "./plugins/SavingPlugin";
+import "./index.css"
+import { useState } from "react"
+import type { Page } from "../../api"
+import type { RouteItem } from "../Sidebar"
+import ActionsPlugin from "./plugins/ActionsPlugin"
+import { LoadingPlugin } from "./plugins/LoadingPlugin"
+import { SavingPlugin } from "./plugins/SavingPlugin"
 
 interface PlaygroundProps {
-	handleSave: (html: string) => void;
-	breadcrumbs: RouteItem[];
-	page: Page;
-	useWidth: [string, (w: "standard" | "wide") => void];
+	handleSave: (html: string) => void
+	breadcrumbs: RouteItem[]
+	page: Page
+	useWidth: [string, (w: "standard" | "wide") => void]
 }
 
 console.warn(
 	"If you are profiling the playground app, please ensure you turn off the debug view. You can disable it by pressing on the settings control in the bottom-left of your screen and toggling the debug view setting.",
-);
+)
 
 function $prepopulatedRichText() {
-	const root = $getRoot();
+	const root = $getRoot()
 	if (root.getFirstChild() === null) {
-		const heading = $createHeadingNode("h1");
-		heading.append($createTextNode("Welcome to the playground"));
-		root.append(heading);
-		const quote = $createQuoteNode();
+		const heading = $createHeadingNode("h1")
+		heading.append($createTextNode("Welcome to the playground"))
+		root.append(heading)
+		const quote = $createQuoteNode()
 		quote.append(
 			$createTextNode(
 				`In case you were wondering what the black box at the bottom is – it's the debug view, showing the current state of the editor. ` +
-					"You can disable it by pressing on the settings control in the bottom-left of your screen and toggling the debug view setting.",
+				"You can disable it by pressing on the settings control in the bottom-left of your screen and toggling the debug view setting.",
 			),
-		);
-		root.append(quote);
-		const paragraph = $createParagraphNode();
+		)
+		root.append(quote)
+		const paragraph = $createParagraphNode()
 		paragraph.append(
 			$createTextNode("The playground is a demo environment built with "),
 			$createTextNode("@lexical/react").toggleFormat("code"),
@@ -65,21 +65,21 @@ function $prepopulatedRichText() {
 			$createTextNode(" with "),
 			$createTextNode("different").toggleFormat("italic"),
 			$createTextNode(" formats."),
-		);
-		root.append(paragraph);
-		const paragraph2 = $createParagraphNode();
+		)
+		root.append(paragraph)
+		const paragraph2 = $createParagraphNode()
 		paragraph2.append(
 			$createTextNode(
 				"Make sure to check out the various plugins in the toolbar. You can also use #hashtags or @-mentions too!",
 			),
-		);
-		root.append(paragraph2);
-		const paragraph3 = $createParagraphNode();
+		)
+		root.append(paragraph2)
+		const paragraph3 = $createParagraphNode()
 		paragraph3.append(
 			$createTextNode(`If you'd like to find out more about Lexical, you can:`),
-		);
-		root.append(paragraph3);
-		const list = $createListNode("bullet");
+		)
+		root.append(paragraph3)
+		const list = $createListNode("bullet")
 		list.append(
 			$createListItemNode().append(
 				$createTextNode(`Visit the `),
@@ -109,15 +109,15 @@ function $prepopulatedRichText() {
 				),
 				$createTextNode(` and chat with the team.`),
 			),
-		);
-		root.append(list);
-		const paragraph4 = $createParagraphNode();
+		)
+		root.append(list)
+		const paragraph4 = $createParagraphNode()
 		paragraph4.append(
 			$createTextNode(
 				`Lastly, we're constantly adding cool new features to this playground. So make sure you check back here when you next get a chance :).`,
 			),
-		);
-		root.append(paragraph4);
+		)
+		root.append(paragraph4)
 	}
 }
 
@@ -129,19 +129,19 @@ function Playground({
 }: PlaygroundProps): JSX.Element {
 	const {
 		settings: { isCollab, measureTypingPerf, isRichText },
-	} = useSettings();
-	const useLinkEditMode = useState<boolean>(false);
+	} = useSettings()
+	const useLinkEditMode = useState<boolean>(false)
 
 	const initialConfig = {
 		editorState: isCollab ? null : false ? undefined : $prepopulatedRichText,
 		namespace: "Playground",
 		nodes: [...PlaygroundNodes],
 		onError: (error: Error) => {
-			throw error;
+			throw error
 		},
 		theme: PlaygroundEditorTheme,
 		editable: false,
-	};
+	}
 
 	return (
 		<LexicalComposer initialConfig={initialConfig}>
@@ -161,10 +161,10 @@ function Playground({
 					</SharedAutocompleteContext>
 				</TableContext>
 			</SharedHistoryContext>
-			<LoadingPlugin html={page.body} />
-			<SavingPlugin handleSave={handleSave} />
+			<LoadingPlugin page={page} />
+			<SavingPlugin handleSave={handleSave} pageId={page.id} />
 		</LexicalComposer>
-	);
+	)
 }
 
 export default function PlaygroundApp(
@@ -174,5 +174,5 @@ export default function PlaygroundApp(
 		<SettingsContext>
 			<Playground {...playgroundProps} />
 		</SettingsContext>
-	);
+	)
 }

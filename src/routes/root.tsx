@@ -1,37 +1,37 @@
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react"
 import {
 	type LoaderFunctionArgs,
 	Outlet,
 	redirect,
 	useNavigation,
-} from "react-router-dom";
-import { pagesQuery, spacesQuery, useFetchPages, useFetchSpaces } from "../api";
+} from "react-router-dom"
+import { pagesQuery, spacesQuery, useFetchPages, useFetchSpaces, useFetchTimezoneOffset } from "../api"
 
-import type { QueryClient } from "@tanstack/react-query";
-import { cx } from "classix";
-import LoadingIcon from "mdi-react/LoadingIcon";
-import { Navbar } from "../components/Navbar";
-import Sidebar from "../components/Sidebar";
-import { Cmdk } from "../components/cmdk";
-import reactPress from "../reactPress";
+import type { QueryClient } from "@tanstack/react-query"
+import { cx } from "classix"
+import LoadingIcon from "mdi-react/LoadingIcon"
+import { Navbar } from "../components/Navbar"
+import Sidebar from "../components/Sidebar"
+import { Cmdk } from "../components/cmdk"
+import reactPress from "../reactPress"
 
 export const loader =
 	(queryClient: QueryClient) => async (_args: LoaderFunctionArgs) => {
 		if (reactPress.user.ID === 0) {
-			const urlParams = new URLSearchParams();
-			urlParams.append("redirect_to", window.location.href);
-			return redirect(`/login?${urlParams.toString()}`);
+			const urlParams = new URLSearchParams()
+			urlParams.append("redirect_to", window.location.href)
+			return redirect(`/login?${urlParams.toString()}`)
 		}
 		if (
 			!["editor", "administrator"].some((role) =>
 				reactPress.user.roles.includes(role),
 			)
 		) {
-			return redirect("/rights");
+			return redirect("/rights")
 		}
 
-		const spacesQ = spacesQuery();
-		const pagesQ = pagesQuery();
+		const spacesQ = spacesQuery()
+		const pagesQ = pagesQuery()
 
 		return {
 			spaces:
@@ -40,16 +40,24 @@ export const loader =
 			pages:
 				queryClient.getQueryData(pagesQ.queryKey) ??
 				(await queryClient.fetchQuery(pagesQ)),
-		};
-	};
+		}
+	}
 
 export default function Root() {
-	const { data: pages } = useFetchPages();
-	const { data: spaces } = useFetchSpaces();
-	const navigation = useNavigation();
+	const { data: pages } = useFetchPages()
+	const { data: spaces } = useFetchSpaces()
+	const { data: timezoneOffset } = useFetchTimezoneOffset()
+
+	const navigation = useNavigation()
 
 	// Change later based on requirements
-	const isHomePage = false;
+	const isHomePage = false
+
+	useEffect(() => {
+		if (timezoneOffset) {
+			localStorage.setItem("timezoneOffset", timezoneOffset)
+		}
+	}, [timezoneOffset])
 
 	return (
 		<>
@@ -102,5 +110,5 @@ export default function Root() {
 			</div>
 			<Cmdk pages={pages} />
 		</>
-	);
+	)
 }

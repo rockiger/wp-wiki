@@ -1,37 +1,54 @@
-import { $generateNodesFromDOM } from "@lexical/html";
-import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
-import { $getRoot, CLEAR_EDITOR_COMMAND, CLEAR_HISTORY_COMMAND } from "lexical";
-import { useEffect, useRef } from "react";
+import { $generateNodesFromDOM } from "@lexical/html"
+import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext"
+import { $restoreEditorState } from '@lexical/utils'
+import { $getRoot, CLEAR_EDITOR_COMMAND, CLEAR_HISTORY_COMMAND } from "lexical"
+import { useEffect, useRef } from "react"
+import type { Page } from '../../../api'
 
 interface Props {
-	html: string;
+	page: Page
 }
 
-export function LoadingPlugin({ html }: Props) {
-	const [editor] = useLexicalComposerContext();
-	const isLoaded = useRef<boolean>(false);
+export function LoadingPlugin({ page }: Props) {
+	const [editor] = useLexicalComposerContext()
+	const isLoaded = useRef<boolean>(false)
 
 	useEffect(() => {
-		if (typeof html === "string" && !isLoaded.current) {
-			isLoaded.current = true;
+		const draft = JSON.parse(localStorage.getItem(`editorState_${page.id}`) || "null")
+		if (draft && draft?.modified > page.modified && !isLoaded.current) {
+			editor.update(() => {
+				console.log("loading draft", draft)
+				const newState = editor.parseEditorState(draft.content)
+				$restoreEditorState(editor, newState)
+				isLoaded.current = true
+				editor.dispatchCommand(CLEAR_HISTORY_COMMAND, undefined)
+			})
+		}
+		if (typeof page.body === "string" && !isLoaded.current) {
+			isLoaded.current = true
 			// Restore from HTML (Quilljs legacy)
 			editor.update(() => {
-				const parser = new DOMParser();
-				const dom = parser.parseFromString(html, "text/html");
-				const nodes = $generateNodesFromDOM(editor, dom);
+				if (page.body.startsWith("<") || page.body.length === 0) {
+					console.log("page.body", page.body)
+					const parser = new DOMParser()
+					const dom = parser.parseFromString(page.body, "text/html")
+					const nodes = $generateNodesFromDOM(editor, dom)
+					// Clear editor
+					$getRoot().clear()
+					const selection = $getRoot().select()
+					selection.insertNodes(nodes)
+				} else if (page.body.startsWith("{")) {
+					const newState = editor.parseEditorState(page.body)
+					$restoreEditorState(editor, newState)
 
-				console.log("nodes", dom);
 
-				// Clear editor
-				$getRoot().clear();
-				const selection = $getRoot().select();
-				selection.insertNodes(nodes);
+				}
 
-				editor.dispatchCommand(CLEAR_HISTORY_COMMAND, undefined);
-			});
+				editor.dispatchCommand(CLEAR_HISTORY_COMMAND, undefined)
+			})
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, []);
+	}, [])
 
-	return null;
+	return null
 }

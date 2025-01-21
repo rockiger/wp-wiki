@@ -35,8 +35,8 @@
 .ExcalidrawModal__row {
   position: relative;
   padding: 40px 5px 5px;
-  width: 70vw;
-  height: 70vh;
+  width: 98vw;
+  height: 95vh;
   border-radius: 8px;
   box-shadow: 0 12px 28px 0 rgba(0, 0, 0, 0.2), 0 2px 4px 0 rgba(0, 0, 0, 0.1),
     inset 0 0 0 1px rgba(255, 255, 255, 0.5);
@@ -47,7 +47,7 @@
 .ExcalidrawModal__modal {
   position: relative;
   z-index: 10;
-  top: 50px;
+  top: 2.5vh;
   width: auto;
   left: 0;
   display: flex;

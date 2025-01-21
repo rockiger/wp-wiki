@@ -154,7 +154,7 @@ export default function ActionsPlugin({
 	}, [editor]);
 
 	return (
-		<div className="actions border-b border-divider flex h-11 items-center justify-between pr-6 py-2">
+		<div className="actions border-b border-divider flex h-11 items-center justify-between py-2">
 			<div>
 				{isEditable && isRichText ? (
 					<ToolbarPlugin setIsLinkEditMode={setIsLinkEditMode} />
@@ -214,7 +214,7 @@ export default function ActionsPlugin({
 						</Button>
 					</React.Fragment>
 				) : (
-					<div className="text-default-500 text-sm">
+					<div className="text-default-500 text-sm pr-1">
 						Last updated on{" "}
 						{new Intl.DateTimeFormat("en-US", { dateStyle: "long" }).format(
 							new Date(),
