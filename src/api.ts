@@ -376,7 +376,9 @@ function getSourceUrl(
 
 export function removePrivateInTitle(renderedTitle: string) {
 	const colonPosition = renderedTitle.indexOf(": ");
-	return renderedTitle.slice(colonPosition + 2);
+	return colonPosition === -1
+		? renderedTitle
+		: renderedTitle.slice(colonPosition + 2);
 }
 
 export async function fetchTimezoneOffset() {

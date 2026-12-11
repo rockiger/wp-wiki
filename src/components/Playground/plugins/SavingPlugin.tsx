@@ -19,6 +19,7 @@ export function SavingPlugin({
 		localStorage.setItem(`editorState_${pageId}`, JSON.stringify({ modified, content: JSON.stringify(editor.getEditorState()) }))
 	}, { wait: 1000 })
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
 	useEffect(() => {
 		editor.update(() => {
 			//const htmlString = $generateHtmlFromNodes(editor, null)
@@ -43,12 +44,11 @@ export function SavingPlugin({
 			SAVE_COMMAND,
 			(_) => {
 				handleSave(JSON.stringify(editor.getEditorState()))
-				localStorage.removeItem(`editorState_${pageId}`)
 				return true
 			},
 			4,
 		)
-	}, [editor, handleSave, pageId])
+	}, [editor, handleSave])
 
 	return null
 }

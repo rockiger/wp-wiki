@@ -52,10 +52,11 @@ export default function Page() {
 	const pageReloadRef = useRef<Date>(new Date())
 	const { updatePage } = useUpdatePage({
 		//! update pages after saving
-		onError: (error) => console.error(`Error while saving:`, error),
+		onError: (error) => console.error("Error while saving:", error),
 		onSuccess: (data, variables, context) => {
 			if (data) {
 				console.log("Successfully saved", data, variables, context)
+				localStorage.removeItem(`editorState_${pageId}`)
 			}
 		},
 	})
@@ -139,25 +140,7 @@ export default function Page() {
 		setIsEditable(true)
 		//! use some lexical stuff here
 		//! editor._tiptapEditor.commands.scrollIntoView()
-	}, [setIsEditable])
-
-	const handleBackupPage = useCallback(async () => {
-		console.log("handleBackupPage")
-		/* //! localStorage.setItem(
-			createLocalStorageKey(pageId),
-			JSON.stringify({
-				body,
-				title: pageTitleRef.current?.value ?? "",
-			}),
-		); */
-		console.log("isEditable", isEditable)
-		if (isEditable) {
-			//@ts-ignore
-			setSearchParams("edit", null)
-		}
-		// reload page to get new nonce
-		// window.location.reload()
-	}, [pageId, isEditable, setSearchParams])
+	}, [])
 
 	const handleSavePage = useCallback(async () => {
 		setIsEditable(false)
@@ -234,9 +217,9 @@ export default function Page() {
 					currentDate.getTime() - pageReloadRef.current.getTime()
 				const diffInHours = diffInMilliseconds / HOUR_IN_MILLISCONDS
 				// Reload the page every 12 hours because the WordPress nonce is only guaranteed to be valid for 12 hours
-				if (diffInHours > 12) {
-					// save page to localstorage and reload storage
-					handleBackupPage()
+				if (diffInHours > 12 && window.navigator.onLine) {
+					// reload storage
+					window.location.reload()
 				}
 			}
 		}
@@ -248,7 +231,7 @@ export default function Page() {
 			clearInterval(intervalId)
 			window.removeEventListener("focus", checkAge)
 		}
-	}, [page, handleBackupPage])
+	}, [])
 
 	return (
 		<article
